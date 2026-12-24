@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { getCalendarDays } from "../utils/calendar-grid";
 import type { CalendarDay } from "../types/calendar";
+import { normalizeDate } from "../utils/date-comparison";
 import { toDateString } from "../utils/date-string";
 
 export interface UseCalendarOptions {
@@ -82,7 +83,7 @@ export function useCalendar(
 
   const selectDate = useCallback(
     (date: Date) => {
-      if (isDateDisabled?.(date)) return;
+      if (isDateDisabled?.(normalizeDate(date))) return;
       setSelectedDate(date);
       onDateSelect?.(date, toDateString(date));
     },

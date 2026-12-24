@@ -17,6 +17,7 @@ export interface RecurrenceRule {
 
 export interface RecurringDateOptions {
   start: Date;
+  /** Last day to look at. Defaults to `rule.until`, or to one year after the start, also with `count` */
   end?: Date;
   rule: RecurrenceRule;
 }

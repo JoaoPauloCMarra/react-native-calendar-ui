@@ -37,7 +37,7 @@ export function isRecurringDate(
 }
 
 function getLastDay({ start, end, rule }: RecurringDateOptions): Date {
-  const lastDay = normalizeDate(end || addYears(start, 1));
+  const lastDay = normalizeDate(end || rule.until || addYears(start, 1));
   const until = rule.until && normalizeDate(rule.until);
   return until && until < lastDay ? until : lastDay;
 }

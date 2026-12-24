@@ -59,7 +59,7 @@
       "peerDependencies": {
         "react": ">=18.0.0",
         "react-native": ">=0.74.0",
-        "react-native-gesture-handler": ">=2.0.0 <4.0.0",
+        "react-native-gesture-handler": ">=2.3.0 <4.0.0",
       },
       "optionalPeers": [
         "react-native-gesture-handler",

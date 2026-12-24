@@ -14,7 +14,7 @@ export interface DateRules {
   disabledDateRanges?: Array<{ start: DateValue; end: DateValue }>;
   /** Weekdays to disable (0 = Sunday..6 = Saturday) */
   disabledDaysOfWeek?: number[];
-  /** Custom predicate: return true to disable a date */
+  /** Custom predicate: gets local midnight, returns true to disable the date */
   isDateDisabled?: (date: Date) => boolean;
 }
 
@@ -45,7 +45,7 @@ export function createDateDisabledCheck({
       dates.has(day) ||
       ranges.some((range) => day >= range.start && day <= range.end) ||
       disabledDaysOfWeek.includes(date.getDay()) ||
-      isDateDisabled?.(date) === true
+      Boolean(isDateDisabled?.(normalizeDate(date)))
     );
   };
 }

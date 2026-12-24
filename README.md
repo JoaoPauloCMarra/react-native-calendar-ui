@@ -36,7 +36,7 @@ npm install react-native-calendar-ui
 
 It needs React Native 0.74 or newer and React 18 or newer, and works in Expo and in bare React Native apps.
 
-The optional `Swipe` component also needs [react-native-gesture-handler](https://docs.swmansion.com/react-native-gesture-handler/) 2 or 3. Nothing else in the package does.
+The optional `Swipe` component also needs [react-native-gesture-handler](https://docs.swmansion.com/react-native-gesture-handler/), version 2.3 to 3. Nothing else in the package does.
 
 ## Quick start
 
@@ -412,7 +412,7 @@ export function GermanCalendar() {
 }
 ```
 
-`getLocaleConfig` gives the month and day names, the first weekday of the region and the writing direction. For a right-to-left language, lay your rows out with `flexDirection: "row-reverse"` when `locale.direction` is `"rtl"`. In an app that is right-to-left as a whole, React Native flips the rows and `CalendarHeader` turns its arrows.
+`getLocaleConfig` gives the month and day names, the first weekday of the region and the writing direction. For a right-to-left language, lay your rows out with `flexDirection: "row-reverse"` when `locale.direction` is `"rtl"`. In an app that is right-to-left as a whole, React Native flips the rows and `CalendarHeader` turns its arrows on iPhone and Android, but not on the web.
 
 ## Events
 
@@ -454,7 +454,7 @@ export const dates = getRecurringDates({
 });
 ```
 
-Rules are `daily`, `weekly`, `monthly` or `yearly`, with `interval`, `daysOfWeek`, `daysOfMonth`, `monthsOfYear`, `count` and `until`. `daysOfWeek` counts from 0 for Sunday and `monthsOfYear` from 0 for January. Weeks start on Sunday, which matters for `interval` 2 or more. A monthly rule with `daysOfWeek` repeats on each of those weekdays. A yearly rule stays in the month of the start, unless `monthsOfYear` lists others. A monthly rule on the 31st skips the shorter months, and a yearly rule on 29 February skips the other years, as calendar apps do. `isRecurringDate(date, options)` checks one day.
+Rules are `daily`, `weekly`, `monthly` or `yearly`, with `interval`, `daysOfWeek`, `daysOfMonth`, `monthsOfYear`, `count` and `until`. `daysOfWeek` counts from 0 for Sunday and `monthsOfYear` from 0 for January. Weeks start on Sunday, which matters for `interval` 2 or more. A monthly rule with `daysOfWeek` repeats on each of those weekdays. A yearly rule stays in the month of the start, unless `monthsOfYear` lists others. A monthly rule on the 31st skips the shorter months, and a yearly rule on 29 February skips the other years, as calendar apps do. Without `end`, the dates stop at `until`, or one year after the start, also with `count`. `isRecurringDate(date, options)` checks one day.
 
 ## Date utilities
 
@@ -475,7 +475,7 @@ Rules are `daily`, `weekly`, `monthly` or `yearly`, with `interval`, `daysOfWeek
 
 ## Accessibility
 
-- Days have a button role, their full date as the label, and a selected and a disabled state. With `monthNames`, the label uses those names.
+- Days have a button role, their full date as the label, and a selected and a disabled state. The default label is in English and adds "today" and "has events". With `monthNames`, the label is only the date with those names.
 - The small buttons have an enlarged touch area.
 - The components grow with the system text size.
 - On the web you can move through the days with Tab and select one with Enter. Arrow keys are not built in; `useFocusManagement` keeps the focused day if you add them.

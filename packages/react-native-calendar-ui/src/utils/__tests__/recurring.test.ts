@@ -87,6 +87,15 @@ describe("Recurring Date Utilities", () => {
       expect(dates.length).toBeLessThanOrEqual(5);
     });
 
+    it("continues to an until date after more than one year", () => {
+      const options: RecurringDateOptions = {
+        start: new Date(2026, 0, 1),
+        rule: { pattern: "monthly", until: new Date(2028, 0, 1) },
+      };
+      expect(getRecurringDates(options)).toHaveLength(25);
+      expect(isRecurringDate(new Date(2027, 11, 1), options)).toBe(true);
+    });
+
     it("should handle monthly recurring dates", () => {
       const options: RecurringDateOptions = {
         start: new Date(2024, 0, 1),

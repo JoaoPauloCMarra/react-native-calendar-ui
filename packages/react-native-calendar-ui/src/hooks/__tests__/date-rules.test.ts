@@ -36,6 +36,31 @@ describe("goToToday when today is not allowed", () => {
     expect(result.current.selectedDate).toBeNull();
   });
 
+  it.each([
+    ["useCalendar", useCalendar],
+    ["useCalendarEnhanced", useCalendarEnhanced],
+  ])("%s gives isDateDisabled the same midnight as the day cells", (_, useHook) => {
+    const { result, rerender } = renderHook(
+      ({ isDateDisabled }) => useHook({ isDateDisabled }),
+      { initialProps: { isDateDisabled: (date: Date) => date < new Date() } }
+    );
+    act(() => result.current.goToToday());
+    expect(result.current.selectedDate).toBeNull();
+    rerender({ isDateDisabled: (date: Date) => date > today });
+    act(() => result.current.goToToday());
+    expect(result.current.selectedDate).toEqual(NOW);
+  });
+
+  it("accepts any truthy result of isDateDisabled", () => {
+    const isDateDisabled = ((date: Date) =>
+      [10].find((d) => d === date.getDate())) as unknown as (
+      date: Date
+    ) => boolean;
+    const { result } = renderHook(() => useCalendarEnhanced({ isDateDisabled }));
+    expect(result.current.isDateDisabled(day(10))).toBe(true);
+    expect(result.current.isDateDisabled(day(11))).toBe(false);
+  });
+
   it("useCalendarEnhanced shows the month but selects nothing", () => {
     const onDateSelect = jest.fn();
     const { result } = renderHook(() =>
