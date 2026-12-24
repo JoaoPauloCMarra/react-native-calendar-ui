@@ -1,281 +1,493 @@
 # react-native-calendar-ui
 
 [![npm version](https://img.shields.io/npm/v/react-native-calendar-ui.svg)](https://www.npmjs.com/package/react-native-calendar-ui)
+[![CI](https://github.com/JoaoPauloCMarra/react-native-calendar-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/JoaoPauloCMarra/react-native-calendar-ui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue.svg)](https://www.typescriptlang.org/)
-[![React Native](https://img.shields.io/badge/React%20Native-0.74+-green.svg)](https://reactnative.dev/)
 
-**⚡ High-performance headless calendar UI library for React Native**
+Calendar components and hooks for React Native on iOS, Android and the web. Use the ready-made `Calendar`, or build your own look on top of the hooks. It is plain TypeScript: no native code, no config plugin, and no runtime dependencies.
 
-The most flexible React Native calendar component library. Build beautiful, accessible calendars with powerful hooks and zero native dependencies. Works on iOS, Android, and Web out of the box.
+**iPhone**
 
-## Why react-native-calendar-ui?
+| Single date | Range | Several dates | Events |
+| --- | --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-basic.png" width="180" alt="Single date on iPhone"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-range.png" width="180" alt="Range on iPhone"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-multi.png" width="180" alt="Several dates on iPhone"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-events.png" width="180" alt="Events on iPhone"> |
 
-- 🎯 **Headless Architecture** — Full control over your UI with powerful React hooks
-- ⚡ **Blazing Fast** — Pure JavaScript, no native bridge overhead
-- 📱 **Cross-Platform** — iOS, Android, Web, and Expo support
-- 🎨 **Pre-built Components** — Ready-to-use Calendar, CalendarGrid, CalendarHeader, and CalendarDay
-- 📅 **Date Range Selection** — Built-in range picker with min/max constraints
-- ✅ **Multi-Date Selection** — Select multiple individual dates
-- 🎉 **Event Markers** — Display events with customizable dots and colors
-- 🌍 **Internationalization** — Full i18n with locale, RTL, and first day of week support
-- 🌙 **Dark Mode** — Built-in light/dark themes with system detection
-- ⏰ **DateTime Picker** — Time selection with 12h/24h formats
-- 📊 **Multiple Views** — Day, month, year, and decade views
-- 🔄 **Recurring Dates** — Daily, weekly, monthly, yearly patterns
-- ♿ **Accessibility** — Full screen reader and keyboard navigation support
-- 🪶 **Lightweight** — ~36KB packed, zero native dependencies
-- 🧪 **Well Tested** — 243+ tests with comprehensive coverage
-- 📦 **Tree-Shakeable** — Import only what you need
+| Date and time | Month picker | Presets | Dark theme |
+| --- | --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-time.png" width="180" alt="Date and time on iPhone"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-year.png" width="180" alt="Month picker on iPhone"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-presets.png" width="180" alt="Presets on iPhone"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/ios-events-dark.png" width="180" alt="Dark theme on iPhone"> |
 
-## Installation
+**Android**
+
+| Single date | Range | Several dates | Events |
+| --- | --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-basic.png" width="180" alt="Single date on Android"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-range.png" width="180" alt="Range on Android"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-multi.png" width="180" alt="Several dates on Android"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-events.png" width="180" alt="Events on Android"> |
+
+| Date and time | Month picker | Presets | Dark theme |
+| --- | --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-time.png" width="180" alt="Date and time on Android"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-year.png" width="180" alt="Month picker on Android"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-presets.png" width="180" alt="Presets on Android"> | <img src="https://raw.githubusercontent.com/JoaoPauloCMarra/react-native-calendar-ui/main/docs/images/android-events-dark.png" width="180" alt="Dark theme on Android"> |
+
+The screenshots come from the [example app](https://github.com/JoaoPauloCMarra/react-native-calendar-ui/tree/main/example).
+
+## Install
 
 ```bash
 npm install react-native-calendar-ui
-# or
-yarn add react-native-calendar-ui
-# or
-bun add react-native-calendar-ui
 ```
 
-**No native linking required!** Works instantly with Expo and bare React Native projects.
+It needs React Native 0.74 or newer and React 18 or newer, and works in Expo and in bare React Native apps.
 
-## Requirements
+The optional `Swipe` component also needs [react-native-gesture-handler](https://docs.swmansion.com/react-native-gesture-handler/) 2 or 3. Nothing else in the package does.
 
-- React Native 0.74+
-- React 18.0+
-- iOS 13.0+ / Android API 24+ / Web
-
-## Quick Start
-
-### Pre-built Calendar Component
+## Quick start
 
 ```tsx
+import { useState } from "react";
+import { Text, View } from "react-native";
 import { Calendar } from "react-native-calendar-ui";
 
-export function App() {
+export function BookingDate() {
+  const [day, setDay] = useState("");
+
+  return (
+    <View>
+      <Calendar
+        minDate={new Date()}
+        onDateSelect={(date, dateString) => setDay(dateString)}
+      />
+      <Text>Selected: {day}</Text>
+    </View>
+  );
+}
+```
+
+## Dates and time zones
+
+A calendar day has no time zone, but a JavaScript `Date` does. The dates you receive are in the time zone of the user's device, so `date.toISOString()` can show the day before or after.
+
+Every selection callback therefore has a second argument with the day as `YYYY-MM-DD`. Store or send that one. `toDateString` does the same for any date.
+
+```tsx
+import { toDateString, useCalendarRange } from "react-native-calendar-ui";
+
+export function useStay(save: (start: string, end: string) => void) {
+  return useCalendarRange({
+    onRangeSelect: (range, dateStrings) =>
+      save(dateStrings.start, dateStrings.end),
+  });
+}
+
+// Always "2026-02-01". In Oslo, toISOString() gives "2026-01-31T23:00:00.000Z".
+export const day = toDateString(new Date(2026, 1, 1));
+```
+
+## Components
+
+### Calendar
+
+```tsx
+import { Calendar, toDateString } from "react-native-calendar-ui";
+
+export function TeamCalendar() {
   return (
     <Calendar
-      onDateSelect={(date) => console.log("Selected:", date)}
-      colors={{
-        primary: "#007AFF",
-        selectedText: "#FFFFFF",
-      }}
+      initialSelectedDate={new Date()}
+      onDateSelect={(date, dateString) => console.log(dateString)}
+      onMonthChange={(year, month) => console.log(year, month)}
+      disabledDaysOfWeek={[0, 6]}
+      disabledDates={[new Date(2026, 11, 25)]}
+      isDateDisabled={(date) => toDateString(date) === "2026-12-31"}
+      markedDates={[new Date(2026, 11, 10).getTime()]}
+      showEventIndicators
+      colors={{ primary: "#6B46C1", selected: "#6B46C1" }}
     />
   );
 }
 ```
 
-### Headless Hook (Full Customization)
+| Prop | What it does |
+|---|---|
+| `initialYear`, `initialMonth`, `initialSelectedDate` | Where the calendar opens. Months go from 0 to 11 |
+| `onDateSelect(date, dateString)` | A day was selected |
+| `onMonthChange(year, month)` | The visible month changed |
+| `minDate`, `maxDate`, `disabledDates`, `disabledDateRanges`, `disabledDaysOfWeek`, `isDateDisabled` | Days that cannot be selected, also with the Today button |
+| `markedDates`, `showEventIndicators` | Dots under days. `markedDates` are timestamps |
+| `dayLabels`, `monthNames`, `todayLabel` | Translated texts |
+| `colors` | Any of the colors in `COLORS` |
+| `showTodayButton`, `showDayLabels`, `separateHeader` | Parts to show or hide |
+| `style`, `headerStyle`, `gridStyle`, `dayStyle`, `dayTextStyle` | Styles |
+
+`Calendar` starts the week on Sunday. For another first day, use [`useCalendarEnhanced`](#locale-first-weekday-and-theme).
+
+### Header, grid and day
+
+`Calendar` is made of `CalendarHeader`, `CalendarGrid` and `CalendarDay`. Use them on their own with a hook:
 
 ```tsx
-import { useCalendar, DAYS, MONTHS } from "react-native-calendar-ui";
+import { View } from "react-native";
+import {
+  CalendarGrid,
+  CalendarHeader,
+  useCalendar,
+} from "react-native-calendar-ui";
 
-export function CustomCalendar() {
-  const {
-    year,
-    month,
-    days,
-    selectDate,
-    nextMonth,
-    previousMonth,
-    isToday,
-    isDateSelected,
-  } = useCalendar({
-    onDateSelect: (date) => console.log("Selected:", date),
+export function HeaderBelow() {
+  const calendar = useCalendar();
+
+  return (
+    <View>
+      <CalendarGrid
+        days={calendar.days}
+        selectedDate={calendar.selectedDate}
+        onDateSelect={calendar.selectDate}
+        isToday={calendar.isToday}
+        isDateSelected={calendar.isDateSelected}
+      />
+      <CalendarHeader
+        year={calendar.year}
+        month={calendar.month}
+        onPreviousMonth={calendar.previousMonth}
+        onNextMonth={calendar.nextMonth}
+        onToday={calendar.goToToday}
+      />
+    </View>
+  );
+}
+```
+
+`CalendarDay` draws one day from the `days` array:
+
+```tsx
+import { CalendarDay, getCalendarDays } from "react-native-calendar-ui";
+
+const [firstDay] = getCalendarDays(2026, 1);
+
+export function FirstDay() {
+  return (
+    <CalendarDay
+      day={firstDay}
+      isSelected={false}
+      isToday={false}
+      onPress={(date, dateString) => console.log(dateString)}
+    />
+  );
+}
+```
+
+### Month, year and time pickers
+
+```tsx
+import { useState } from "react";
+import {
+  Calendar,
+  MonthPicker,
+  TimePicker,
+  YearPicker,
+  useCalendarDateTime,
+  useCalendarView,
+} from "react-native-calendar-ui";
+
+export function MonthAndYear() {
+  const [year, setYear] = useState(2026);
+  const [month, setMonth] = useState(0);
+  const { view, goToMonthView, goToYearView } = useCalendarView({
+    initialView: "decade",
+  });
+
+  if (view === "decade") {
+    return (
+      <YearPicker
+        currentYear={year}
+        minYear={1950}
+        maxYear={2050}
+        onYearSelect={(selected) => {
+          setYear(selected);
+          goToYearView();
+        }}
+      />
+    );
+  }
+  if (view === "year") {
+    return (
+      <MonthPicker
+        currentYear={year}
+        currentMonth={month}
+        onMonthSelect={(selected) => {
+          setMonth(selected);
+          goToMonthView();
+        }}
+      />
+    );
+  }
+  return <Calendar initialYear={year} initialMonth={month} />;
+}
+
+export function Appointment() {
+  const { selectDate, selectedTime, selectTime } = useCalendarDateTime({
+    onDateTimeChange: (dateTime, dateString) =>
+      console.log(dateString, dateTime.getHours(), dateTime.getMinutes()),
+  });
+
+  return (
+    <>
+      <Calendar onDateSelect={selectDate} />
+      <TimePicker
+        value={selectedTime}
+        onChange={selectTime}
+        timeFormat="12h"
+        minuteInterval={15}
+      />
+    </>
+  );
+}
+```
+
+### Range presets
+
+```tsx
+import { DateRangePresets, useCalendarRange } from "react-native-calendar-ui";
+
+export function ReportRange() {
+  const { setRange } = useCalendarRange();
+
+  return (
+    <DateRangePresets
+      presets={["today", "last7days", "thisMonth", "lastMonth"]}
+      onPresetSelect={setRange}
+    />
+  );
+}
+```
+
+The presets are `today`, `yesterday`, `last7days`, `last30days`, `thisWeek`, `lastWeek`, `thisMonth`, `lastMonth` and `thisYear`. `getPresetValue(name)` gives the dates without the component.
+
+## Your own design
+
+Each hook gives you the days to draw and the functions to change them. The look is yours.
+
+```tsx
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { DAYS, MONTHS, useCalendar } from "react-native-calendar-ui";
+
+export function MyCalendar() {
+  const calendar = useCalendar({
+    onDateSelect: (date, dateString) => console.log(dateString),
   });
 
   return (
     <View>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={previousMonth}>
-          <Text>←</Text>
-        </TouchableOpacity>
+      <View style={styles.row}>
+        <Text onPress={calendar.previousMonth}>←</Text>
         <Text>
-          {MONTHS[month]} {year}
+          {MONTHS[calendar.month]} {calendar.year}
         </Text>
-        <TouchableOpacity onPress={nextMonth}>
-          <Text>→</Text>
-        </TouchableOpacity>
+        <Text onPress={calendar.nextMonth}>→</Text>
       </View>
-
       <View style={styles.grid}>
-        {days.map((day, index) => {
+        {DAYS.map((name) => (
+          <Text key={name} style={styles.cell}>
+            {name.slice(0, 3)}
+          </Text>
+        ))}
+        {calendar.days.map((day) => {
           const date = new Date(day.year, day.month, day.date);
           return (
-            <TouchableOpacity
-              key={index}
-              onPress={() => selectDate(date)}
+            <Pressable
+              key={day.timestamp}
+              onPress={() => calendar.selectDate(date)}
+              accessibilityRole="button"
+              accessibilityLabel={date.toLocaleDateString()}
               style={[
-                styles.day,
-                isDateSelected(date) && styles.selected,
-                isToday(date) && styles.today,
+                styles.cell,
+                calendar.isDateSelected(date) && styles.selected,
               ]}
             >
-              <Text>{day.date}</Text>
-            </TouchableOpacity>
+              <Text style={!day.isCurrentMonth && styles.outside}>
+                {day.date}
+              </Text>
+            </Pressable>
           );
         })}
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", justifyContent: "space-between" },
+  grid: { flexDirection: "row", flexWrap: "wrap" },
+  cell: { width: "14.28%", height: 44, alignItems: "center" },
+  selected: { backgroundColor: "#C7D2FE" },
+  outside: { color: "#6B7280" },
+});
 ```
 
-## Available Hooks
+| Hook | Use it for |
+|---|---|
+| `useCalendar` | One selected day |
+| `useCalendarRange` | A start and an end, with `minDate`, `maxDate`, `minRangeDuration` and `maxRangeDuration` in nights |
+| `useCalendarMulti` | Several separate days, with `maxSelections` |
+| `useCalendarDateTime` | A day and a time |
+| `useCalendarEnhanced` | One day with a locale, first weekday, theme and disabled dates |
+| `useCalendarView` | Switching between day, month, year and decade views |
+| `useInfiniteCalendar` | A list of months that grows while you scroll |
+| `useCalendarAnimation` | A slide, fade or scale between months |
+| `useSwipeGesture` | Swipes left and right, without extra packages |
+| `useFocusManagement` | A focused day that you move with your own keys or buttons |
 
-| Hook | Description |
-|------|-------------|
-| `useCalendar` | Core calendar state with single date selection |
-| `useCalendarRange` | Date range selection (start/end dates) |
-| `useCalendarMulti` | Multiple individual date selection |
-| `useCalendarDateTime` | Date + time selection |
-| `useCalendarView` | Switch between day/month/year/decade views |
-| `useSwipeGesture` | Touch gesture navigation |
-| `useCalendarAnimation` | Smooth transition animations |
-| `useInfiniteCalendar` | Virtual scrolling for large date ranges |
-| `useAccessibility` | Screen reader announcements |
-
-## Available Components
-
-| Component | Description |
-|-----------|-------------|
-| `Calendar` | Full-featured calendar with built-in styling |
-| `CalendarHeader` | Month/year navigation header |
-| `CalendarGrid` | 6-week day grid layout |
-| `CalendarDay` | Individual day cell |
-| `TimePicker` | Time selection component |
-| `MonthPicker` | Month selection grid |
-| `YearPicker` | Year selection grid |
-| `DateRangePresets` | Quick range shortcuts (Today, Last 7 days, etc.) |
-| `EventMarkers` | Event dot indicators |
-| `SwipeContainer` | Gesture-enabled wrapper |
-
-## Utility Functions
+### Swipe and animate
 
 ```tsx
+import { Animated, View } from "react-native";
 import {
-  getCalendarDays,
-  addDays,
-  addMonths,
-  getDaysBetween,
-  getDateRange,
-  formatDate,
-  isWeekend,
-  isLeapYear,
-  getWeekNumber,
+  useCalendar,
+  useCalendarAnimation,
+  useSwipeGesture,
 } from "react-native-calendar-ui";
 
-// Generate 42-day calendar grid
-const days = getCalendarDays(2024, 11);
-
-// Date arithmetic
-const tomorrow = addDays(new Date(), 1);
-const nextMonth = addMonths(new Date(), 1);
-
-// Date ranges
-const dayCount = getDaysBetween(startDate, endDate);
-const allDates = getDateRange(startDate, endDate);
-
-// Formatting with i18n
-formatDate(date, { month: "long", year: "numeric" }, "fr-FR");
-```
-
-## Date Range Selection
-
-```tsx
-import { useCalendarRange } from "react-native-calendar-ui";
-
-const { selectedRange, selectDate, isDateInRange, isRangeStart, isRangeEnd } =
-  useCalendarRange({
-    onRangeSelect: (range) => console.log(range.start, range.end),
-    minRangeDuration: 1,
-    maxRangeDuration: 30,
+export function AnimatedCalendar() {
+  const { nextMonth, previousMonth } = useCalendar();
+  const { animatedStyle, triggerAnimation } = useCalendarAnimation({
+    animationType: "slide", // or "fade" or "scale"
   });
+  const swipe = useSwipeGesture({
+    onSwipeLeft: () => triggerAnimation("left", nextMonth),
+    onSwipeRight: () => triggerAnimation("right", previousMonth),
+  });
+
+  return (
+    <View {...swipe}>
+      <Animated.View style={animatedStyle}>{/* your grid */}</Animated.View>
+    </View>
+  );
+}
 ```
 
-## Multi-Date Selection
+If your app already has Gesture Handler, the `Swipe` component uses its native gesture instead, and lets a page around it scroll. It has its own import path, so apps without Gesture Handler never load it.
 
 ```tsx
-import { useCalendarMulti } from "react-native-calendar-ui";
+import { Calendar } from "react-native-calendar-ui";
+import { Swipe } from "react-native-calendar-ui/swipe";
 
-const { selectedDates, toggleDate, clearDates } = useCalendarMulti({
-  onDatesSelect: (dates) => console.log(`${dates.length} dates selected`),
-  maxSelections: 10,
-});
+export function SwipeArea() {
+  return (
+    <Swipe onSwipeLeft={() => {}} onSwipeRight={() => {}}>
+      <Calendar />
+    </Swipe>
+  );
+}
 ```
 
-## Swipe Gestures
+### Locale, first weekday and theme
 
 ```tsx
-import { useCalendar, useSwipeGesture } from "react-native-calendar-ui";
-
-const { nextMonth, previousMonth } = useCalendar();
-const swipeHandlers = useSwipeGesture({
-  onSwipeLeft: nextMonth,
-  onSwipeRight: previousMonth,
-});
-
-return <View {...swipeHandlers}>{/* Calendar */}</View>;
-```
-
-## TypeScript Support
-
-Full type definitions included:
-
-```tsx
-import type {
-  CalendarDayData,
-  DateRange,
-  UseCalendarOptions,
-  UseCalendarReturn,
-  CalendarTheme,
+import { Text, View } from "react-native";
+import {
+  adjustDaysForWeekStart,
+  getLocaleConfig,
+  useCalendarEnhanced,
 } from "react-native-calendar-ui";
+
+const locale = getLocaleConfig("de-DE");
+
+export function GermanCalendar() {
+  const { theme, days, month } = useCalendarEnhanced({
+    locale,
+    firstDayOfWeek: locale.firstDayOfWeek, // without it, the week starts on Sunday
+    themeMode: "auto", // follows the system; or "light" or "dark"
+    minDate: new Date(),
+  });
+
+  return (
+    <View style={{ backgroundColor: theme.background }}>
+      <Text style={{ color: theme.text }}>{locale.monthNames?.[month]}</Text>
+      {adjustDaysForWeekStart(
+        locale.dayNamesShort ?? [],
+        locale.firstDayOfWeek ?? 0
+      ).map((name) => (
+        <Text key={name}>{name}</Text>
+      ))}
+      <Text>{days.length} days, starting on Monday</Text>
+    </View>
+  );
+}
 ```
 
-## Cross-Platform Support
+`getLocaleConfig` gives the month and day names, the first weekday of the region and the writing direction. For a right-to-left language, lay your rows out with `flexDirection: "row-reverse"` when `locale.direction` is `"rtl"`. In an app that is right-to-left as a whole, React Native flips the rows and `CalendarHeader` turns its arrows.
 
-| Platform | Status |
-|----------|--------|
-| iOS | ✅ Fully supported |
-| Android | ✅ Fully supported |
-| Web | ✅ Fully supported |
-| Expo | ✅ No config plugin needed |
+## Events
 
-## Performance
+```tsx
+import { EventMarkers, getEventsForDate } from "react-native-calendar-ui";
+import type { CalendarEvent } from "react-native-calendar-ui";
 
-- **Pure JavaScript** — No native bridge overhead
-- **Memoized hooks** — Optimized re-renders
-- **Tree-shakeable** — Only bundle what you use
-- **~36KB** — Minimal bundle impact
+const events: CalendarEvent[] = [
+  { id: "1", date: new Date(2026, 1, 10), label: "Review", color: "#E11D48" },
+  { id: "2", date: new Date(2026, 1, 10), label: "Lunch", color: "#2563EB" },
+];
 
-## Examples
+export function Dots({ date }: { date: Date }) {
+  return <EventMarkers events={getEventsForDate(events, date)} />;
+}
+```
 
-See the [example app](https://github.com/JoaoPauloCMarra/react-native-calendar-ui/tree/main/example) for complete usage examples including:
+`hasEvents`, `groupEventsByDate` and `sortEvents` work on the same array. `exportToICS` makes a file that calendar apps can import, with all-day events. `exportToJSON` and `importFromJSON` save and load events.
 
-- Basic calendar
-- Date range picker
-- Multi-date selection
-- Custom themed calendars
-- Event calendars
-- DateTime picker
-- Swipe navigation
-- Internationalization
+```tsx
+import { exportToICS } from "react-native-calendar-ui";
 
-## Contributing
+export const file = exportToICS(
+  [{ date: new Date(2026, 1, 10), label: "Review" }],
+  { title: "Work" }
+);
+```
 
-Contributions welcome! Please see our [GitHub repository](https://github.com/JoaoPauloCMarra/react-native-calendar-ui).
+## Recurring dates
+
+```tsx
+import { getRecurringDates } from "react-native-calendar-ui";
+
+// Every second week on Monday and Wednesday
+export const dates = getRecurringDates({
+  start: new Date(2026, 0, 5),
+  end: new Date(2026, 2, 31),
+  rule: { pattern: "weekly", interval: 2, daysOfWeek: [1, 3] },
+});
+```
+
+Rules are `daily`, `weekly`, `monthly` or `yearly`, with `interval`, `daysOfWeek`, `daysOfMonth`, `monthsOfYear`, `count` and `until`. `daysOfWeek` counts from 0 for Sunday and `monthsOfYear` from 0 for January. Weeks start on Sunday, which matters for `interval` 2 or more. A monthly rule with `daysOfWeek` repeats on each of those weekdays. A yearly rule stays in the month of the start, unless `monthsOfYear` lists others. A monthly rule on the 31st skips the shorter months, and a yearly rule on 29 February skips the other years, as calendar apps do. `isRecurringDate(date, options)` checks one day.
+
+## Date utilities
+
+| Function | Result |
+|---|---|
+| `toDateString(date)` | The local day as `YYYY-MM-DD` |
+| `getCalendarDays(year, month, firstDayOfWeek?)` | The 42 days of a month grid |
+| `getCalendarMonths(year, month, count)` | The grids of several months |
+| `addDays`, `addMonths`, `addYears` | A new date. 31 January plus a month is 28 or 29 February |
+| `getDaysBetween(start, end)` | The number of nights between two days |
+| `getDateRange(start, end)` | All days from start to end |
+| `isSameDate`, `isDateBefore`, `isDateAfter`, `isDateBetween` | Comparisons |
+| `isWeekend`, `isLeapYear`, `isValidDate`, `normalizeDate` | Checks, and the start of a day |
+| `getFirstDayOfWeek(date)` | The Sunday of that week |
+| `getWeekNumber(year, month, day)` | The US week number, with weeks from Sunday |
+| `getISOWeekNumber(date)` | The ISO week number, with weeks from Monday |
+| `formatDate(date, options?, locale?)` | Text from `Intl.DateTimeFormat` |
+
+## Accessibility
+
+- Days have a button role, their full date as the label, and a selected and a disabled state. With `monthNames`, the label uses those names.
+- The small buttons have an enlarged touch area.
+- The components grow with the system text size.
+- On the web you can move through the days with Tab and select one with Enter. Arrow keys are not built in; `useFocusManagement` keeps the focused day if you add them.
+
+## Upgrading
+
+The [changelog](https://github.com/JoaoPauloCMarra/react-native-calendar-ui/blob/main/CHANGELOG.md) lists what changed. Version 0.3 corrects several results, such as the first weekday of some locales, so read it before you update from 0.2.
+
+## Example app
+
+The [example](https://github.com/JoaoPauloCMarra/react-native-calendar-ui/tree/main/example) has a screen for every feature.
 
 ## License
 
 MIT © [Joao Paulo C Marra](https://github.com/JoaoPauloCMarra)
-
-## Links
-
-- [npm](https://www.npmjs.com/package/react-native-calendar-ui)
-- [GitHub](https://github.com/JoaoPauloCMarra/react-native-calendar-ui)
-- [Issues](https://github.com/JoaoPauloCMarra/react-native-calendar-ui/issues)
-
----
-
-**Keywords:** react-native calendar, react native date picker, expo calendar, headless calendar, date range picker, multi date selection, calendar component, ios calendar, android calendar, cross-platform calendar, typescript calendar, react hooks calendar, mobile calendar ui

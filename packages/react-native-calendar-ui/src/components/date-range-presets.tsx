@@ -7,10 +7,15 @@ import {
   ScrollView,
 } from "react-native";
 import type { CalendarTheme } from "../types/theme";
+import { toDateStrings, type DateRangeStrings } from "../utils/date-string";
 import { DATE_PRESETS, getPresetValue } from "../utils/presets";
 
 export interface DateRangePresetsProps {
-  onPresetSelect: (range: { start: Date; end: Date }) => void;
+  /** `dateStrings` are the same two days as local YYYY-MM-DD strings */
+  onPresetSelect: (
+    range: { start: Date; end: Date },
+    dateStrings: DateRangeStrings
+  ) => void;
   presets?: string[];
   theme?: CalendarTheme;
 }
@@ -41,11 +46,12 @@ export function DateRangePresets({
         return (
           <TouchableOpacity
             key={presetKey}
-            style={[styles.presetButton, { borderColor: theme?.borderColor }]}
+            style={[styles.presetButton, theme && { borderColor: theme.borderColor }]}
             onPress={() => {
               const value = getPresetValue(presetKey);
-              if (value) onPresetSelect(value);
+              if (value) onPresetSelect(value, toDateStrings(value));
             }}
+            hitSlop={{ top: 8, bottom: 8 }}
             accessibilityLabel={preset.label}
             accessibilityRole="button"
           >
@@ -61,7 +67,7 @@ export function DateRangePresets({
 
 const styles = StyleSheet.create({
   container: {
-    maxHeight: 50,
+    flexGrow: 0,
   },
   content: {
     paddingHorizontal: 16,

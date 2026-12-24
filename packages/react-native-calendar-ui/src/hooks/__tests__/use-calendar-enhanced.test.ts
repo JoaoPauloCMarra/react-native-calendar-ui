@@ -1,4 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
+import { toDateString } from "../../utils/date-string";
 import { useCalendarEnhanced } from "../use-calendar-enhanced";
 import type { CalendarEvent } from "../../types/events";
 
@@ -153,7 +154,7 @@ describe("useCalendarEnhanced Hook", () => {
       });
 
       expect(result.current.selectedDate).toEqual(date);
-      expect(onDateSelect).toHaveBeenCalledWith(date);
+      expect(onDateSelect).toHaveBeenCalledWith(date, toDateString(date));
     });
 
     it("should not select a disabled date", () => {

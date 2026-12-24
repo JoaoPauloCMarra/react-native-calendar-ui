@@ -1,4 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
+import { toDateString } from "../../utils/date-string";
 import { useCalendar } from "../use-calendar";
 
 describe("useCalendar Hook", () => {
@@ -225,7 +226,10 @@ describe("useCalendar Hook", () => {
         result.current.selectDate(dateToSelect);
       });
 
-      expect(onDateSelect).toHaveBeenCalledWith(dateToSelect);
+      expect(onDateSelect).toHaveBeenCalledWith(
+        dateToSelect,
+        toDateString(dateToSelect)
+      );
     });
 
     it("should update selected date when selecting different dates", () => {

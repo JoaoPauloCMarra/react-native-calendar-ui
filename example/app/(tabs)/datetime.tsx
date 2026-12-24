@@ -1,28 +1,35 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import {
   useCalendarDateTime,
   TimePicker,
   Calendar,
 } from "react-native-calendar-ui";
 import { COLORS } from "../../utils/colors";
+import { PAGE } from "../../utils/layout";
 
 export default function DateTimeScreen() {
+  const [is12h, setIs12h] = useState(false);
+  const [day, setDay] = useState("None");
   const {
     selectedDate,
     selectedTime,
     selectedDateTime,
     selectDate,
     selectTime,
+    clearDateTime,
     timeFormat,
+    minuteInterval,
   } = useCalendarDateTime({
-    timeFormat: "24h",
+    timeFormat: is12h ? "12h" : "24h",
     minuteInterval: 15,
-    showSeconds: false,
+    onDateTimeChange: (_, dateString) => setDay(dateString),
   });
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={PAGE}>
+      <StatusBar style="dark" />
       <View style={styles.header}>
         <Text style={styles.title}>DateTime Picker</Text>
         {selectedDateTime && (
@@ -50,11 +57,25 @@ export default function DateTimeScreen() {
       {selectedDate && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Select Time</Text>
+          <View style={styles.actions}>
+            <Text style={styles.action} onPress={() => setIs12h(!is12h)}>
+              {is12h ? "Use 24h" : "Use 12h"}
+            </Text>
+            <Text
+              style={styles.action}
+              onPress={() => {
+                clearDateTime();
+                setDay("None");
+              }}
+            >
+              Clear
+            </Text>
+          </View>
           <TimePicker
             value={selectedTime}
             onChange={selectTime}
             timeFormat={timeFormat}
-            minuteInterval={15}
+            minuteInterval={minuteInterval}
           />
         </View>
       )}
@@ -62,7 +83,7 @@ export default function DateTimeScreen() {
       <View style={styles.infoPanel}>
         <Text style={styles.infoTitle}>Selected Values:</Text>
         <Text style={styles.infoText}>
-          Date: {selectedDate ? selectedDate.toLocaleDateString() : "None"}
+          Date: {day}
         </Text>
         <Text style={styles.infoText}>
           Time: {String(selectedTime.hours).padStart(2, "0")}:
@@ -106,6 +127,17 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     paddingHorizontal: 16,
     marginBottom: 12,
+  },
+  actions: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+  },
+  action: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: COLORS.primary,
+    paddingVertical: 12,
   },
   infoPanel: {
     margin: 16,

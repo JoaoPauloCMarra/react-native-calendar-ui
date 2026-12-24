@@ -1,11 +1,12 @@
+import { act, renderHook } from "@testing-library/react";
 import { Appearance } from "react-native";
 import { getTheme, useSystemTheme } from "../theme";
 import { LIGHT_THEME, DARK_THEME } from "../../types/theme";
 
-// Mock react-native Appearance
 jest.mock("react-native", () => ({
   Appearance: {
     getColorScheme: jest.fn(),
+    addChangeListener: jest.fn(),
   },
 }));
 
@@ -122,36 +123,32 @@ describe("Theme Utils", () => {
   });
 
   describe("useSystemTheme", () => {
-    it("should return dark when system color scheme is dark", () => {
-      (Appearance.getColorScheme as jest.Mock).mockReturnValue("dark");
+    const remove = jest.fn();
+    beforeEach(() =>
+      jest.mocked(Appearance.addChangeListener).mockReturnValue({ remove })
+    );
 
-      const result = useSystemTheme();
-
-      expect(result).toBe("dark");
+    it.each([
+      ["dark", "dark"],
+      ["light", "light"],
+      [null, "light"],
+      [undefined, "light"],
+    ] as const)("maps %s to %s", (scheme, expected) => {
+      jest.mocked(Appearance.getColorScheme).mockReturnValue(scheme as never);
+      expect(renderHook(() => useSystemTheme()).result.current).toBe(expected);
     });
 
-    it("should return light when system color scheme is light", () => {
-      (Appearance.getColorScheme as jest.Mock).mockReturnValue("light");
+    it("follows a change of the system theme and then stops listening", () => {
+      jest.mocked(Appearance.getColorScheme).mockReturnValue("light");
+      const { result, unmount } = renderHook(() => useSystemTheme());
 
-      const result = useSystemTheme();
+      jest.mocked(Appearance.getColorScheme).mockReturnValue("dark");
+      const [onChange] = jest.mocked(Appearance.addChangeListener).mock.calls[0];
+      act(() => onChange({ colorScheme: "dark" } as never));
+      expect(result.current).toBe("dark");
 
-      expect(result).toBe("light");
-    });
-
-    it("should return light when system color scheme is null", () => {
-      (Appearance.getColorScheme as jest.Mock).mockReturnValue(null);
-
-      const result = useSystemTheme();
-
-      expect(result).toBe("light");
-    });
-
-    it("should return light when system color scheme is undefined", () => {
-      (Appearance.getColorScheme as jest.Mock).mockReturnValue(undefined);
-
-      const result = useSystemTheme();
-
-      expect(result).toBe("light");
+      unmount();
+      expect(remove).toHaveBeenCalled();
     });
   });
 });

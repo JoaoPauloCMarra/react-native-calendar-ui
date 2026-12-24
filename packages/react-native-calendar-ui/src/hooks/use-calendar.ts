@@ -1,13 +1,17 @@
 import { useState, useMemo, useCallback } from "react";
 import { getCalendarDays } from "../utils/calendar-grid";
 import type { CalendarDay } from "../types/calendar";
+import { toDateString } from "../utils/date-string";
 
 export interface UseCalendarOptions {
   initialYear?: number;
   initialMonth?: number;
   initialSelectedDate?: Date;
-  onDateSelect?: (date: Date) => void;
+  /** `dateString` is the local day as YYYY-MM-DD. Store this one, not `toISOString()`. */
+  onDateSelect?: (date: Date, dateString: string) => void;
   onMonthChange?: (year: number, month: number) => void;
+  /** Return true for a date that must not be selected, also with `goToToday` */
+  isDateDisabled?: (date: Date) => boolean;
 }
 
 export interface UseCalendarReturn {
@@ -34,6 +38,7 @@ export function useCalendar(
     initialSelectedDate = null,
     onDateSelect,
     onMonthChange,
+    isDateDisabled,
   } = options;
 
   const [year, setYear] = useState(initialYear);
@@ -75,22 +80,20 @@ export function useCalendar(
     [onMonthChange]
   );
 
-  const goToToday = useCallback(() => {
-    const today = new Date();
-    setYear(today.getFullYear());
-    setMonth(today.getMonth());
-    onMonthChange?.(today.getFullYear(), today.getMonth());
-    setSelectedDate(today);
-    onDateSelect?.(today);
-  }, [onMonthChange, onDateSelect]);
-
   const selectDate = useCallback(
     (date: Date) => {
+      if (isDateDisabled?.(date)) return;
       setSelectedDate(date);
-      onDateSelect?.(date);
+      onDateSelect?.(date, toDateString(date));
     },
-    [onDateSelect]
+    [onDateSelect, isDateDisabled]
   );
+
+  const goToToday = useCallback(() => {
+    const today = new Date();
+    goToMonth(today.getFullYear(), today.getMonth());
+    selectDate(today);
+  }, [goToMonth, selectDate]);
 
   const isDateSelected = useCallback(
     (date: Date) => {

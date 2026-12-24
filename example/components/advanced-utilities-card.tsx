@@ -46,7 +46,7 @@ export function AdvancedUtilitiesCard() {
         </View>
 
         <View style={styles.item}>
-          <Text style={styles.label}>Days Until</Text>
+          <Text style={styles.label}>Days Until Next Month</Text>
           <Text style={styles.value}>{daysBetween} days</Text>
         </View>
 

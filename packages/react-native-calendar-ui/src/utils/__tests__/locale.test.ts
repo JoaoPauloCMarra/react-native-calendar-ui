@@ -25,9 +25,34 @@ describe("Locale Utilities", () => {
       expect(config.direction).toBe("rtl");
     });
 
-    it("should set Monday as first day for non-US locales", () => {
-      const config = getLocaleConfig("pt-BR");
-      expect(config.firstDayOfWeek).toBe(1);
+    it.each([
+      ["en", 0],
+      ["en-GB", 1],
+      ["en-CA", 0],
+      ["pt-BR", 0],
+      ["pt", 0],
+      ["de-DE", 1],
+      ["fr", 1],
+      ["ja-JP", 0],
+      ["he-IL", 0],
+      ["ar-EG", 6],
+      ["ar-SA", 0],
+      ["zh-Hans-CN", 1],
+      ["zh-Hant-TW", 0],
+      ["dv-MV", 5],
+      ["ta", 0],
+      ["zh", 1],
+      ["zh-Hant", 0],
+      ["fi", 1],
+      ["fil", 0],
+      ["fa", 6],
+      ["en-001", 1],
+      ["es-419", 1],
+      ["de-u-ca-gregory", 1],
+      ["en-u-hc-h12", 0],
+      ["ar-EG-u-nu-latn", 6],
+    ])("starts the week of %s on day %i", (locale, firstDay) => {
+      expect(getLocaleConfig(locale).firstDayOfWeek).toBe(firstDay);
     });
   });
 
@@ -104,5 +129,13 @@ describe("Locale Utilities", () => {
         "Fri",
       ]);
     });
+  });
+
+  it("getISOWeekNumber matches the calendar in every time zone", () => {
+    expect(getISOWeekNumber(new Date(2026, 0, 1))).toBe(1);
+    expect(getISOWeekNumber(new Date(2026, 6, 15))).toBe(29);
+    expect(getISOWeekNumber(new Date(2026, 11, 28))).toBe(53);
+    expect(getISOWeekNumber(new Date(2027, 0, 3))).toBe(53);
+    expect(getISOWeekNumber(new Date(2027, 0, 4))).toBe(1);
   });
 });

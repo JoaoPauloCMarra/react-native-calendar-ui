@@ -1,4 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
+import { toDateString } from "../../utils/date-string";
 import { useCalendarRange } from "../use-calendar-range";
 
 describe("useCalendarRange Hook", () => {
@@ -78,10 +79,10 @@ describe("useCalendarRange Hook", () => {
         end: endDate,
       });
       expect(result.current.rangeSelectionMode).toBe("complete");
-      expect(onRangeSelect).toHaveBeenCalledWith({
-        start: startDate,
-        end: endDate,
-      });
+      expect(onRangeSelect).toHaveBeenCalledWith(
+        { start: startDate, end: endDate },
+        { start: toDateString(startDate), end: toDateString(endDate) }
+      );
     });
 
     it("should handle reverse selection (end before start)", () => {
@@ -390,7 +391,10 @@ describe("useCalendarRange Hook", () => {
         result.current.setRange(range);
       });
 
-      expect(onRangeSelect).toHaveBeenCalledWith(range);
+      expect(onRangeSelect).toHaveBeenCalledWith(range, {
+        start: "2024-01-10",
+        end: "2024-01-15",
+      });
       expect(result.current.selectedRange).toEqual(range);
     });
   });

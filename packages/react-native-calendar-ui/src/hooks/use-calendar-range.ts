@@ -1,6 +1,9 @@
 import { useState, useMemo, useCallback } from "react";
 import { getCalendarDays } from "../utils/calendar-grid";
-import { getDateRange } from "../utils/date-range";
+import { isDateBetween, normalizeDate } from "../utils/date-comparison";
+import { getDaysBetween } from "../utils/date-range";
+import { createDateDisabledCheck } from "../utils/date-rules";
+import { toDateStrings, type DateRangeStrings } from "../utils/date-string";
 import type { CalendarDay } from "../types/calendar";
 
 export interface DateRange {
@@ -12,7 +15,8 @@ export interface UseCalendarRangeOptions {
   initialYear?: number;
   initialMonth?: number;
   initialRange?: DateRange;
-  onRangeSelect?: (range: DateRange) => void;
+  /** `dateStrings` are the same two days as local YYYY-MM-DD strings */
+  onRangeSelect?: (range: DateRange, dateStrings: DateRangeStrings) => void;
   onMonthChange?: (year: number, month: number) => void;
   minDate?: Date;
   maxDate?: Date;
@@ -82,10 +86,10 @@ export function useCalendarRange(
   const isDateInRange = useCallback(
     (date: Date) => {
       if (!selectedRange) return false;
-      const time = date.getTime();
-      return (
-        time >= selectedRange.start.getTime() &&
-        time <= selectedRange.end.getTime()
+      return isDateBetween(
+        normalizeDate(date),
+        normalizeDate(selectedRange.start),
+        normalizeDate(selectedRange.end)
       );
     },
     [selectedRange]
@@ -124,10 +128,14 @@ export function useCalendarRange(
     );
   }, []);
 
+  const isOutsideLimits = useMemo(
+    () => createDateDisabledCheck({ minDate, maxDate }),
+    [minDate, maxDate]
+  );
+
   const selectDate = useCallback(
     (date: Date) => {
-      if (minDate && date < minDate) return;
-      if (maxDate && date > maxDate) return;
+      if (isOutsideLimits(date)) return;
 
       if (!tempStart) {
         setTempStart(date);
@@ -136,9 +144,7 @@ export function useCalendarRange(
         const start = date < tempStart ? date : tempStart;
         const end = date < tempStart ? tempStart : date;
 
-        const duration = Math.ceil(
-          (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)
-        );
+        const duration = getDaysBetween(start, end);
 
         if (minRangeDuration && duration < minRangeDuration) {
           setTempStart(date);
@@ -153,14 +159,13 @@ export function useCalendarRange(
         const range = { start, end };
         setSelectedRange(range);
         setTempStart(null);
-        onRangeSelect?.(range);
+        onRangeSelect?.(range, toDateStrings(range));
       }
     },
     [
       tempStart,
       onRangeSelect,
-      minDate,
-      maxDate,
+      isOutsideLimits,
       minRangeDuration,
       maxRangeDuration,
     ]
@@ -170,7 +175,7 @@ export function useCalendarRange(
     (range: DateRange) => {
       setSelectedRange(range);
       setTempStart(null);
-      onRangeSelect?.(range);
+      onRangeSelect?.(range, toDateStrings(range));
     },
     [onRangeSelect]
   );

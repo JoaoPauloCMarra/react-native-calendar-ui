@@ -180,4 +180,34 @@ describe("Date Math Utilities", () => {
       expect(isLeapYear(2400)).toBe(true);
     });
   });
+
+  describe("month ends", () => {
+    it("addMonths stays in the target month", () => {
+      expect(addMonths(new Date(2026, 0, 31), 1)).toEqual(new Date(2026, 1, 28));
+      expect(addMonths(new Date(2024, 0, 31), 1)).toEqual(new Date(2024, 1, 29));
+      expect(addMonths(new Date(2026, 2, 31), -1)).toEqual(new Date(2026, 1, 28));
+      expect(addMonths(new Date(2026, 11, 31, 9, 30), 2)).toEqual(
+        new Date(2027, 1, 28, 9, 30)
+      );
+    });
+
+    it("addYears keeps February 29 in February", () => {
+      expect(addYears(new Date(2024, 1, 29), 1)).toEqual(new Date(2025, 1, 28));
+      expect(addYears(new Date(2024, 1, 29), 4)).toEqual(new Date(2028, 1, 29));
+    });
+  });
+
+  it("getWeekNumber changes only on Sundays, in every time zone", () => {
+    for (let i = 1; i < 365; i++) {
+      const date = new Date(2026, 0, 1 + i);
+      const step =
+        getWeekNumber(2026, date.getMonth(), date.getDate()) -
+        getWeekNumber(
+          2026,
+          addDays(date, -1).getMonth(),
+          addDays(date, -1).getDate()
+        );
+      expect(step).toBe(date.getDay() === 0 ? 1 : 0);
+    }
+  });
 });

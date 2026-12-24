@@ -3,16 +3,20 @@ import { View, Text, StyleSheet } from "react-native";
 import type { CalendarDay as CalendarDayType } from "../types/calendar";
 import { CalendarDay } from "./calendar-day";
 import { COLORS, type ColorPalette } from "../styles/colors";
+import { createDateDisabledCheck, type DateRules } from "../utils/date-rules";
+import { toDateString } from "../utils/date-string";
+import { adjustDaysForWeekStart } from "../utils/locale";
+import type { WeekStartDay } from "../types/locale";
 
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export interface CalendarGridProps {
+export interface CalendarGridProps extends DateRules {
   /** Calendar days */
   days: CalendarDayType[];
   /** Currently selected date */
   selectedDate: Date | null;
-  /** Callback when date is selected */
-  onDateSelect: (date: Date) => void;
+  /** Callback when date is selected. `dateString` is the local day as YYYY-MM-DD */
+  onDateSelect: (date: Date, dateString: string) => void;
   /** Check if date is today */
   isToday: (date: Date) => boolean;
   /** Check if date is selected */
@@ -27,7 +31,7 @@ export interface CalendarGridProps {
   showDayLabels?: boolean;
   /** Custom day label style */
   dayLabelStyle?: any;
-  /** Override weekday labels */
+  /** Override weekday labels, from the first column. Defaults to Sun..Sat in the order of `days` */
   dayLabels?: string[];
   /** Show/hide event markers inside days */
   showEventIndicators?: boolean;
@@ -35,22 +39,7 @@ export interface CalendarGridProps {
   colors?: Partial<ColorPalette>;
   /** Dates with events (timestamps) */
   markedDates?: number[];
-  /** Minimum selectable date (inclusive) */
-  minDate?: number | string | Date;
-  /** Maximum selectable date (inclusive) */
-  maxDate?: number | string | Date;
-  /** Exact dates to disable */
-  disabledDates?: Array<number | string | Date>;
-  /** Ranges of dates to disable */
-  disabledDateRanges?: Array<{
-    start: number | string | Date;
-    end: number | string | Date;
-  }>;
-  /** Weekdays to disable (0 = Sunday..6 = Saturday) */
-  disabledDaysOfWeek?: number[];
-  /** Custom predicate — runs last and overrides other checks */
-  isDateDisabled?: (date: Date) => boolean;
-  /** Override month names (unused by grid but forwarded) */
+  /** Month names for the screen reader labels of the days */
   monthNames?: string[];
 }
 
@@ -74,62 +63,30 @@ export function CalendarGrid({
   colors,
   minDate,
   maxDate,
-  disabledDates = [],
-  disabledDateRanges = [],
-  disabledDaysOfWeek = [],
+  disabledDates,
+  disabledDateRanges,
+  disabledDaysOfWeek,
   isDateDisabled,
+  monthNames,
 }: CalendarGridProps) {
-  const hasEvent = (timestamp: number) => {
-    return markedDates.some((date) => {
-      const d1 = new Date(timestamp);
-      const d2 = new Date(date);
-      return (
-        d1.getFullYear() === d2.getFullYear() &&
-        d1.getMonth() === d2.getMonth() &&
-        d1.getDate() === d2.getDate()
-      );
-    });
-  };
+  const eventDays = new Set(
+    markedDates.map((timestamp) => toDateString(new Date(timestamp)))
+  );
+  const isDisabled = createDateDisabledCheck({
+    minDate,
+    maxDate,
+    disabledDates,
+    disabledDateRanges,
+    disabledDaysOfWeek,
+    isDateDisabled,
+  });
 
-  const toMidnight = (d: number | string | Date) => {
-    const date = new Date(d);
-    date.setHours(0, 0, 0, 0);
-    return date.getTime();
-  };
-
-  const disabledDatesTs = disabledDates.map(toMidnight);
-  const disabledRangesTs = disabledDateRanges.map((r) => ({
-    start: toMidnight(r.start),
-    end: toMidnight(r.end),
-  }));
-
-  const minTs = minDate ? toMidnight(minDate) : undefined;
-  const maxTs = maxDate ? toMidnight(maxDate) : undefined;
-
-  const isDisabled = (timestamp: number) => {
-    const ts = new Date(timestamp).setHours(0, 0, 0, 0);
-    const date = new Date(ts);
-
-    if (typeof isDateDisabled === "function") {
-      if (isDateDisabled(date)) return true;
-    }
-
-    if (typeof minTs === "number" && ts < minTs) return true;
-    if (typeof maxTs === "number" && ts > maxTs) return true;
-
-    if (disabledDatesTs.includes(ts)) return true;
-
-    for (const r of disabledRangesTs) {
-      if (ts >= r.start && ts <= r.end) return true;
-    }
-
-    if (disabledDaysOfWeek.length > 0) {
-      const dow = date.getDay();
-      if (disabledDaysOfWeek.includes(dow)) return true;
-    }
-
-    return false;
-  };
+  // Start with the weekday of the first column.
+  const firstWeekday = days.length ? new Date(days[0].timestamp).getDay() : 0;
+  const defaultLabels = adjustDaysForWeekStart(
+    DAY_LABELS,
+    firstWeekday as WeekStartDay
+  );
 
   const palette = colors ? ({ ...COLORS, ...colors } as ColorPalette) : COLORS;
 
@@ -139,7 +96,7 @@ export function CalendarGrid({
     >
       {showDayLabels && (
         <View style={[styles.dayLabels, { borderBottomColor: palette.border }]}>
-          {(dayLabels ?? DAY_LABELS).map((label, i) => (
+          {(dayLabels ?? defaultLabels).map((label, i) => (
             <Text
               key={`${label}-${i}`}
               style={[
@@ -155,21 +112,28 @@ export function CalendarGrid({
       )}
 
       <View style={styles.grid}>
-        {days.map((day, index) => (
-          <CalendarDay
-            key={`${day.year}-${day.month}-${day.date}-${index}`}
-            day={day}
-            isSelected={isDateSelected(new Date(day.timestamp))}
-            isToday={isToday(new Date(day.timestamp))}
-            hasEvent={hasEvent(day.timestamp)}
-            showEventIndicators={showEventIndicators}
-            colors={colors}
-            isDisabled={isDisabled(day.timestamp)}
-            onPress={onDateSelect}
-            style={dayStyle}
-            textStyle={dayTextStyle}
-          />
-        ))}
+        {days.map((day, index) => {
+          const date = new Date(day.timestamp);
+          return (
+            <CalendarDay
+              key={`${day.year}-${day.month}-${day.date}-${index}`}
+              day={day}
+              isSelected={isDateSelected(date)}
+              isToday={isToday(date)}
+              hasEvent={eventDays.has(toDateString(date))}
+              showEventIndicators={showEventIndicators}
+              colors={colors}
+              accessibilityLabel={
+                monthNames &&
+                `${day.date} ${monthNames[day.month]} ${day.year}`
+              }
+              isDisabled={isDisabled(date)}
+              onPress={onDateSelect}
+              style={dayStyle}
+              textStyle={dayTextStyle}
+            />
+          );
+        })}
       </View>
     </View>
   );

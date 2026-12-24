@@ -24,6 +24,7 @@
     "ci:lint": "bun run --filter react-native-calendar-ui ci:lint",
     "ci:test": "bun run --filter react-native-calendar-ui ci:test",
     "ci:build": "bun run --filter react-native-calendar-ui ci:build",
+    "ci:example": "bun run ./scripts/check-readme.ts",
     "update": "bun run ./scripts/update.ts",
     "ci:local": "bun run --filter react-native-calendar-ui ci:local",
     "test": "bun run ci:test",
@@ -33,10 +34,11 @@
     "publish": "cd ./packages/react-native-calendar-ui && npm publish"
   },
   "overrides": {
-    "react": "19.1.0",
-    "react-native": "0.81.5"
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2"
   },
   "devDependencies": {
-    "@types/bun": "^1.3.3"
+    "@types/bun": "^1.5.0"
   }
 }

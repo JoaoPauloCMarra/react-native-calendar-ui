@@ -1,4 +1,5 @@
 import { renderHook, act } from "@testing-library/react";
+import { toDateString } from "../../utils/date-string";
 import { useCalendarMulti } from "../use-calendar-multi";
 
 describe("useCalendarMulti Hook", () => {
@@ -57,7 +58,7 @@ describe("useCalendarMulti Hook", () => {
 
       expect(result.current.selectedDates).toHaveLength(1);
       expect(result.current.isDateSelected(date)).toBe(true);
-      expect(onDatesSelect).toHaveBeenCalledWith([date]);
+      expect(onDatesSelect).toHaveBeenCalledWith([date], [toDateString(date)]);
     });
 
     it("should remove date when toggling selected date", () => {
@@ -123,7 +124,7 @@ describe("useCalendarMulti Hook", () => {
       });
 
       expect(result.current.selectedDates).toHaveLength(0);
-      expect(onDatesSelect).toHaveBeenCalledWith([]);
+      expect(onDatesSelect).toHaveBeenCalledWith([], []);
     });
   });
 
@@ -337,7 +338,7 @@ describe("useCalendarMulti Hook", () => {
         result.current.toggleDate(date);
       });
 
-      expect(onDatesSelect).toHaveBeenCalledWith([date]);
+      expect(onDatesSelect).toHaveBeenCalledWith([date], [toDateString(date)]);
     });
 
     it("should call onMonthChange when navigating", () => {

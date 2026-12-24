@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { I18nManager, View, Text, StyleSheet, Pressable } from "react-native";
 import { MONTHS } from "../constants/months";
 import { COLORS, type ColorPalette } from "../styles/colors";
 
@@ -63,16 +63,17 @@ export function CalendarHeader({
           styles.button,
           buttonStyle,
           { borderColor: palette.border },
-          pressed && [
-            { backgroundColor: palette.pressed, borderColor: palette.pressed },
-            styles.buttonPressed,
-          ],
+          pressed && {
+            backgroundColor: palette.pressed,
+            borderColor: palette.pressed,
+          },
         ]}
       >
         <Text
           style={[
             styles.buttonText,
             styles.chevron,
+            I18nManager.isRTL && styles.mirrored,
             textStyle,
             { color: palette.text },
           ]}
@@ -82,18 +83,21 @@ export function CalendarHeader({
       </Pressable>
 
       <View style={styles.titleContainer}>
-        <Text style={[styles.title, textStyle, { color: palette.text }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, textStyle, { color: palette.text }]}
+        >
           {(monthNames ?? MONTHS)[month]} {year}
         </Text>
         {showTodayButton && onToday && (
           <Pressable
+            accessibilityRole="button"
+            hitSlop={10}
             onPress={onToday}
             style={({ pressed }) => [
               styles.todayButton,
-              pressed && [
-                { backgroundColor: palette.pressed },
-                styles.buttonPressed,
-              ],
+              { backgroundColor: palette.today },
+              pressed && { backgroundColor: palette.pressed },
             ]}
           >
             <Text style={[styles.todayText, { color: palette.todayText }]}>
@@ -112,16 +116,17 @@ export function CalendarHeader({
           styles.button,
           buttonStyle,
           { borderColor: palette.border },
-          pressed && [
-            { backgroundColor: palette.pressed, borderColor: palette.pressed },
-            styles.buttonPressed,
-          ],
+          pressed && {
+            backgroundColor: palette.pressed,
+            borderColor: palette.pressed,
+          },
         ]}
       >
         <Text
           style={[
             styles.buttonText,
             styles.chevron,
+            I18nManager.isRTL && styles.mirrored,
             textStyle,
             { color: palette.text },
           ]}
@@ -152,6 +157,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: COLORS.text,
     letterSpacing: -0.5,
+    textAlign: "center",
   },
   button: {
     width: 44,
@@ -163,10 +169,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  buttonPressed: {
-    backgroundColor: COLORS.pressed,
-    borderColor: COLORS.pressed,
-  },
   buttonText: {
     fontSize: 22,
     color: COLORS.text,
@@ -176,6 +178,9 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontSize: 20,
     color: COLORS.text,
+  },
+  mirrored: {
+    transform: [{ scaleX: -1 }],
   },
   todayButton: {
     marginTop: 4,

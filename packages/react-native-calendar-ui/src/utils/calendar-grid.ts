@@ -1,10 +1,14 @@
 import type { CalendarDay } from "../types/calendar";
 
-export function getCalendarDays(year: number, month: number): CalendarDay[] {
+export function getCalendarDays(
+  year: number,
+  month: number,
+  firstDayOfWeek: number = 0
+): CalendarDay[] {
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
   const daysInMonth = lastDay.getDate();
-  const startingDayOfWeek = firstDay.getDay();
+  const startingDayOfWeek = (firstDay.getDay() - firstDayOfWeek + 7) % 7;
 
   const days: CalendarDay[] = [];
 

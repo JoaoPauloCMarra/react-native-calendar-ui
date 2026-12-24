@@ -4,20 +4,18 @@ import type { LocaleConfig } from "../types/locale";
 import type { CalendarTheme } from "../types/theme";
 import { getCalendarDays } from "../utils/calendar-grid";
 import { getEventsForDate, hasEvents } from "../utils/events";
-import { getTheme } from "../utils/theme";
-import {
-  isSameDate,
-  isDateBefore,
-  isDateAfter,
-  normalizeDate,
-} from "../utils/date-comparison";
+import { getTheme, useSystemTheme } from "../utils/theme";
+import { isSameDate } from "../utils/date-comparison";
+import { createDateDisabledCheck } from "../utils/date-rules";
+import { toDateString } from "../utils/date-string";
 import type { CalendarDay } from "../types/calendar";
 
 export interface UseCalendarEnhancedOptions {
   initialYear?: number;
   initialMonth?: number;
   initialSelectedDate?: Date;
-  onDateSelect?: (date: Date) => void;
+  /** `dateString` is the local day as YYYY-MM-DD. Store this one, not `toISOString()`. */
+  onDateSelect?: (date: Date, dateString: string) => void;
   onMonthChange?: (year: number, month: number) => void;
   events?: CalendarEvent[];
   locale?: LocaleConfig;
@@ -28,7 +26,9 @@ export interface UseCalendarEnhancedOptions {
   disabledDates?: Date[];
   disabledDaysOfWeek?: number[];
   isDateDisabled?: (date: Date) => boolean;
+  /** 0 = Sunday (default)..6 = Saturday. Pass `locale.firstDayOfWeek` to follow a locale */
   firstDayOfWeek?: number;
+  /** @deprecated Has no effect. Use `getWeekNumber` or `getISOWeekNumber`. */
   showWeekNumbers?: boolean;
 }
 
@@ -64,8 +64,8 @@ export function useCalendarEnhanced(
     themeMode = "light",
     minDate,
     maxDate,
-    disabledDates = [],
-    disabledDaysOfWeek = [],
+    disabledDates,
+    disabledDaysOfWeek,
     isDateDisabled: customIsDateDisabled,
     firstDayOfWeek = 0,
   } = options;
@@ -76,26 +76,17 @@ export function useCalendarEnhanced(
     initialSelectedDate
   );
 
+  const systemTheme = useSystemTheme();
+  const mode = themeMode === "auto" ? systemTheme : themeMode;
   const theme = useMemo(
-    () => getTheme(themeMode, options.theme),
-    [themeMode, options.theme]
+    () => getTheme(mode, options.theme),
+    [mode, options.theme]
   );
 
-  const days = useMemo(() => {
-    const calendarDays = getCalendarDays(year, month);
-    if (firstDayOfWeek === 0) return calendarDays;
-
-    const daysInWeek = 7;
-    const reordered: CalendarDay[] = [];
-    for (let week = 0; week < 6; week++) {
-      for (let day = 0; day < daysInWeek; day++) {
-        const sourceIndex =
-          week * daysInWeek + ((day + (7 - firstDayOfWeek)) % daysInWeek);
-        reordered.push(calendarDays[sourceIndex]);
-      }
-    }
-    return reordered;
-  }, [year, month, firstDayOfWeek]);
+  const days = useMemo(
+    () => getCalendarDays(year, month, firstDayOfWeek),
+    [year, month, firstDayOfWeek]
+  );
 
   const previousMonth = useCallback(() => {
     if (month === 0) {
@@ -128,41 +119,15 @@ export function useCalendarEnhanced(
     [onMonthChange]
   );
 
-  const goToToday = useCallback(() => {
-    const today = new Date();
-    setYear(today.getFullYear());
-    setMonth(today.getMonth());
-    onMonthChange?.(today.getFullYear(), today.getMonth());
-    setSelectedDate(today);
-    onDateSelect?.(today);
-  }, [onMonthChange, onDateSelect]);
-
-  const isDateDisabledCheck = useCallback(
-    (date: Date) => {
-      const normalized = normalizeDate(date);
-
-      if (minDate && isDateBefore(normalized, normalizeDate(minDate))) {
-        return true;
-      }
-
-      if (maxDate && isDateAfter(normalized, normalizeDate(maxDate))) {
-        return true;
-      }
-
-      if (disabledDaysOfWeek.includes(date.getDay())) {
-        return true;
-      }
-
-      if (disabledDates.some((d) => isSameDate(d, date))) {
-        return true;
-      }
-
-      if (customIsDateDisabled && customIsDateDisabled(date)) {
-        return true;
-      }
-
-      return false;
-    },
+  const isDateDisabledCheck = useMemo(
+    () =>
+      createDateDisabledCheck({
+        minDate,
+        maxDate,
+        disabledDates,
+        disabledDaysOfWeek,
+        isDateDisabled: customIsDateDisabled,
+      }),
     [minDate, maxDate, disabledDates, disabledDaysOfWeek, customIsDateDisabled]
   );
 
@@ -172,10 +137,16 @@ export function useCalendarEnhanced(
         return;
       }
       setSelectedDate(date);
-      onDateSelect?.(date);
+      onDateSelect?.(date, toDateString(date));
     },
     [onDateSelect, isDateDisabledCheck]
   );
+
+  const goToToday = useCallback(() => {
+    const today = new Date();
+    goToMonth(today.getFullYear(), today.getMonth());
+    selectDate(today);
+  }, [goToMonth, selectDate]);
 
   const isDateSelected = useCallback(
     (date: Date) => {

@@ -5,8 +5,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
-import type { CalendarTheme } from "../types/theme";
+import { LIGHT_THEME, type CalendarTheme } from "../types/theme";
+import { selectedProps } from "../utils/selected-props";
 
 export interface TimePickerProps {
   value?: { hours: number; minutes: number; seconds?: number };
@@ -18,222 +21,180 @@ export interface TimePickerProps {
 }
 
 export function TimePicker({
-  value = { hours: 0, minutes: 0, seconds: 0 },
+  value = MIDNIGHT,
   onChange,
   timeFormat = "24h",
   minuteInterval = 1,
   showSeconds = false,
   theme,
 }: TimePickerProps) {
-  const [selectedHours, setSelectedHours] = useState(value.hours);
-  const [selectedMinutes, setSelectedMinutes] = useState(value.minutes);
-  const [selectedSeconds, setSelectedSeconds] = useState(value.seconds || 0);
-  const [period, setPeriod] = useState<"AM" | "PM">(
-    value.hours >= 12 ? "PM" : "AM"
-  );
+  const [time, setTime] = useState(value);
+  const [lastValue, setLastValue] = useState(value);
 
-  const maxHours = timeFormat === "12h" ? 12 : 24;
-  const hours = Array.from({ length: maxHours }, (_, i) =>
-    timeFormat === "12h" ? i + 1 : i
-  );
-  const minutes = Array.from(
-    { length: 60 / minuteInterval },
-    (_, i) => i * minuteInterval
-  );
-  const seconds = Array.from({ length: 60 }, (_, i) => i);
+  // Follow a `value` that changed outside, for example after a reset.
+  if (
+    !Object.is(value.hours, lastValue.hours) ||
+    !Object.is(value.minutes, lastValue.minutes) ||
+    !Object.is(value.seconds, lastValue.seconds)
+  ) {
+    setLastValue(value);
+    setTime(value);
+  }
 
-  const handleHourSelect = (hour: number) => {
-    let actualHour = hour;
-    if (timeFormat === "12h") {
-      actualHour =
-        period === "PM"
-          ? hour === 12
-            ? 12
-            : hour + 12
-          : hour === 12
-          ? 0
-          : hour;
-    }
-    setSelectedHours(actualHour);
+  const { hours, minutes, seconds = 0 } = time;
+  const isPM = hours >= 12;
+
+  const select = (next: { hours?: number; minutes?: number; seconds?: number }) => {
+    const selected = { hours, minutes, seconds, ...next };
+    setTime(selected);
     onChange(
-      actualHour,
-      selectedMinutes,
-      showSeconds ? selectedSeconds : undefined
+      selected.hours,
+      selected.minutes,
+      showSeconds ? selected.seconds : undefined
     );
   };
-
-  const handleMinuteSelect = (minute: number) => {
-    setSelectedMinutes(minute);
-    onChange(selectedHours, minute, showSeconds ? selectedSeconds : undefined);
-  };
-
-  const handleSecondSelect = (second: number) => {
-    setSelectedSeconds(second);
-    onChange(selectedHours, selectedMinutes, second);
-  };
-
-  const handlePeriodToggle = () => {
-    const newPeriod = period === "AM" ? "PM" : "AM";
-    setPeriod(newPeriod);
-    const newHours =
-      newPeriod === "PM"
-        ? selectedHours < 12
-          ? selectedHours + 12
-          : selectedHours
-        : selectedHours >= 12
-        ? selectedHours - 12
-        : selectedHours;
-    setSelectedHours(newHours);
-    onChange(
-      newHours,
-      selectedMinutes,
-      showSeconds ? selectedSeconds : undefined
-    );
-  };
-
-  const displayHour =
-    timeFormat === "12h"
-      ? selectedHours === 0
-        ? 12
-        : selectedHours > 12
-        ? selectedHours - 12
-        : selectedHours
-      : selectedHours;
 
   return (
     <View style={[styles.container, { backgroundColor: theme?.background }]}>
       <View style={styles.pickers}>
-        <ScrollView style={styles.column} showsVerticalScrollIndicator={false}>
-          {hours.map((hour) => (
-            <TouchableOpacity
-              key={hour}
-              style={[
-                styles.timeCell,
-                displayHour === hour && [
-                  styles.selectedTime,
-                  { backgroundColor: theme?.selectedBackground },
-                ],
-              ]}
-              onPress={() => handleHourSelect(hour)}
-            >
-              <Text
-                style={[
-                  styles.timeText,
-                  { color: theme?.text },
-                  displayHour === hour && { color: theme?.selectedText },
-                ]}
-              >
-                {String(hour).padStart(2, "0")}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        {timeFormat === "12h" ? (
+          <TimeColumn
+            label="Hour"
+            values={HOURS_12}
+            selected={hours % 12 || 12}
+            onSelect={(hour) => select({ hours: (hour % 12) + (isPM ? 12 : 0) })}
+            theme={theme}
+          />
+        ) : (
+          <TimeColumn
+            label="Hour"
+            values={HOURS_24}
+            selected={hours}
+            onSelect={(hour) => select({ hours: hour })}
+            theme={theme}
+          />
+        )}
 
-        <ScrollView style={styles.column} showsVerticalScrollIndicator={false}>
-          {minutes.map((minute) => (
-            <TouchableOpacity
-              key={minute}
-              style={[
-                styles.timeCell,
-                selectedMinutes === minute && [
-                  styles.selectedTime,
-                  { backgroundColor: theme?.selectedBackground },
-                ],
-              ]}
-              onPress={() => handleMinuteSelect(minute)}
-            >
-              <Text
-                style={[
-                  styles.timeText,
-                  { color: theme?.text },
-                  selectedMinutes === minute && { color: theme?.selectedText },
-                ]}
-              >
-                {String(minute).padStart(2, "0")}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        <TimeColumn
+          label="Minute"
+          values={range(Math.ceil(60 / minuteInterval), minuteInterval)}
+          selected={minutes}
+          onSelect={(minute) => select({ minutes: minute })}
+          theme={theme}
+        />
 
         {showSeconds && (
-          <ScrollView
-            style={styles.column}
-            showsVerticalScrollIndicator={false}
-          >
-            {seconds.map((second) => (
-              <TouchableOpacity
-                key={second}
-                style={[
-                  styles.timeCell,
-                  selectedSeconds === second && [
-                    styles.selectedTime,
-                    { backgroundColor: theme?.selectedBackground },
-                  ],
-                ]}
-                onPress={() => handleSecondSelect(second)}
-              >
-                <Text
-                  style={[
-                    styles.timeText,
-                    { color: theme?.text },
-                    selectedSeconds === second && {
-                      color: theme?.selectedText,
-                    },
-                  ]}
-                >
-                  {String(second).padStart(2, "0")}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          <TimeColumn
+            label="Second"
+            values={SECONDS}
+            selected={seconds}
+            onSelect={(second) => select({ seconds: second })}
+            theme={theme}
+          />
         )}
 
         {timeFormat === "12h" && (
           <View style={styles.periodColumn}>
-            <TouchableOpacity
-              style={[
-                styles.periodCell,
-                period === "AM" && [
-                  styles.selectedTime,
-                  { backgroundColor: theme?.selectedBackground },
-                ],
-              ]}
-              onPress={handlePeriodToggle}
-            >
-              <Text
-                style={[
-                  styles.timeText,
-                  { color: theme?.text },
-                  period === "AM" && { color: theme?.selectedText },
-                ]}
-              >
-                AM
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.periodCell,
-                period === "PM" && [
-                  styles.selectedTime,
-                  { backgroundColor: theme?.selectedBackground },
-                ],
-              ]}
-              onPress={handlePeriodToggle}
-            >
-              <Text
-                style={[
-                  styles.timeText,
-                  { color: theme?.text },
-                  period === "PM" && { color: theme?.selectedText },
-                ]}
-              >
-                PM
-              </Text>
-            </TouchableOpacity>
+            <TimeCell
+              text="AM"
+              isSelected={!isPM}
+              onPress={() => select({ hours: hours % 12 })}
+              style={styles.periodCell}
+              theme={theme}
+            />
+            <TimeCell
+              text="PM"
+              isSelected={isPM}
+              onPress={() => select({ hours: (hours % 12) + 12 })}
+              style={styles.periodCell}
+              theme={theme}
+            />
           </View>
         )}
       </View>
     </View>
+  );
+}
+
+const MIDNIGHT = { hours: 0, minutes: 0, seconds: 0 };
+const HOURS_12 = range(12, 1, 1);
+const HOURS_24 = range(24);
+const SECONDS = range(60);
+
+function range(length: number, step = 1, first = 0): number[] {
+  return Array.from({ length }, (_, i) => first + i * step);
+}
+
+function TimeColumn({
+  label,
+  values,
+  selected,
+  onSelect,
+  theme,
+}: {
+  label: string;
+  values: number[];
+  selected: number;
+  onSelect: (value: number) => void;
+  theme?: CalendarTheme;
+}) {
+  return (
+    <ScrollView
+      nestedScrollEnabled
+      style={styles.column}
+      showsVerticalScrollIndicator={false}
+    >
+      {values.map((value) => (
+        <TimeCell
+          key={value}
+          text={String(value).padStart(2, "0")}
+          accessibilityLabel={`${label} ${value}`}
+          isSelected={value === selected}
+          onPress={() => onSelect(value)}
+          theme={theme}
+        />
+      ))}
+    </ScrollView>
+  );
+}
+
+function TimeCell({
+  text,
+  accessibilityLabel = text,
+  isSelected,
+  onPress,
+  style,
+  theme,
+}: {
+  text: string;
+  accessibilityLabel?: string;
+  isSelected: boolean;
+  onPress: () => void;
+  style?: StyleProp<ViewStyle>;
+  theme?: CalendarTheme;
+}) {
+  const { selectedBackground, selectedText } = { ...LIGHT_THEME, ...theme };
+  return (
+    <TouchableOpacity
+      style={[
+        styles.timeCell,
+        style,
+        isSelected && { backgroundColor: selectedBackground },
+      ]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      {...selectedProps(isSelected)}
+    >
+      <Text
+        style={[
+          styles.timeText,
+          { color: isSelected ? selectedText : theme?.text },
+        ]}
+      >
+        {text}
+      </Text>
+    </TouchableOpacity>
   );
 }
 
@@ -261,14 +222,8 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   periodCell: {
-    padding: 12,
-    alignItems: "center",
-    borderRadius: 8,
-    marginVertical: 2,
     flex: 1,
-  },
-  selectedTime: {
-    backgroundColor: "#007AFF",
+    justifyContent: "center",
   },
   timeText: {
     fontSize: 16,

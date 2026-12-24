@@ -1,8 +1,13 @@
 import type { CalendarEvent } from "../types/events";
+import { addDays } from "./date-math";
+import { toDate, toDateString } from "./date-string";
 
 export interface ExportOptions {
+  /** Calendar name */
   title?: string;
+  /** Calendar description */
   description?: string;
+  /** Location of the events that have none in `metadata.location` */
   location?: string;
 }
 
@@ -16,25 +21,34 @@ export function exportToICS(
     "PRODID:-//react-native-calendar-ui//EN",
     "CALSCALE:GREGORIAN",
   ];
+  if (options.title) {
+    lines.push(`X-WR-CALNAME:${escapeICSText(options.title)}`);
+  }
+  if (options.description) {
+    lines.push(`X-WR-CALDESC:${escapeICSText(options.description)}`);
+  }
+  const dtstamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
 
   events.forEach((event) => {
-    const dtstart = formatICSDate(event.date);
+    const location = event.metadata?.location ?? options.location;
     lines.push("BEGIN:VEVENT");
-    lines.push(`DTSTART:${dtstart}`);
-    lines.push(`DTEND:${dtstart}`);
-    lines.push(`SUMMARY:${event.label || "Event"}`);
+    lines.push(`UID:${escapeICSText(event.id || generateUID())}`);
+    lines.push(`DTSTAMP:${dtstamp}`);
+    lines.push(`DTSTART;VALUE=DATE:${formatICSDate(event.date)}`);
+    // The end of an all-day event is the first day after it.
+    lines.push(`DTEND;VALUE=DATE:${formatICSDate(addDays(event.date, 1))}`);
+    lines.push(`SUMMARY:${escapeICSText(event.label || "Event")}`);
     if (event.metadata?.description) {
-      lines.push(`DESCRIPTION:${event.metadata.description}`);
+      lines.push(`DESCRIPTION:${escapeICSText(event.metadata.description)}`);
     }
-    if (event.metadata?.location) {
-      lines.push(`LOCATION:${event.metadata.location}`);
+    if (location) {
+      lines.push(`LOCATION:${escapeICSText(location)}`);
     }
-    lines.push(`UID:${event.id || generateUID()}`);
     lines.push("END:VEVENT");
   });
 
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
+  return lines.map((line) => `${foldICSLine(line)}\r\n`).join("");
 }
 
 export function exportToJSON(events: CalendarEvent[]): string {
@@ -46,16 +60,36 @@ export function importFromJSON(json: string): CalendarEvent[] {
   return Array.isArray(parsed)
     ? parsed.map((e) => ({
         ...e,
-        date: new Date(e.date),
+        date: toDate(e.date),
       }))
     : [];
 }
 
 function formatICSDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}${month}${day}`;
+  return toDateString(date).replace(/-/g, "");
+}
+
+function escapeICSText(value: unknown): string {
+  return String(value)
+    .replace(/[\\;,]/g, "\\$&")
+    .replace(/\r\n|\r|\n/g, "\\n");
+}
+
+/** RFC 5545 limits a line to 75 bytes; a continuation starts with a space. */
+function foldICSLine(line: string): string {
+  let folded = "";
+  let bytes = 0;
+  for (const char of line) {
+    const code = char.codePointAt(0)!;
+    const size = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+    if (bytes + size > 75) {
+      folded += "\r\n ";
+      bytes = 1;
+    }
+    folded += char;
+    bytes += size;
+  }
+  return folded;
 }
 
 function generateUID(): string {

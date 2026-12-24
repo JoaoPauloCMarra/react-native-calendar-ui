@@ -6,8 +6,10 @@ import {
   ScrollView,
   TouchableOpacity,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { useCalendarRange, DateRangePresets } from "react-native-calendar-ui";
 import { COLORS } from "../../utils/colors";
+import { PAGE } from "../../utils/layout";
 
 export default function PresetsScreen() {
   const {
@@ -33,7 +35,8 @@ export default function PresetsScreen() {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={PAGE}>
+      <StatusBar style="dark" />
       <View style={styles.header}>
         <Text style={styles.title}>Date Range Presets</Text>
         {selectedRange && (
@@ -181,7 +184,7 @@ const styles = StyleSheet.create({
   },
   day: {
     width: "14.28%",
-    aspectRatio: 1,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 8,

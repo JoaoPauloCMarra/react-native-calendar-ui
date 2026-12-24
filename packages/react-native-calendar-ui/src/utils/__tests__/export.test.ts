@@ -75,4 +75,60 @@ describe("Export Utilities", () => {
       expect(imported[0].date).toBeInstanceOf(Date);
     });
   });
+
+  describe("valid iCalendar output", () => {
+    const lines = (events: CalendarEvent[], options = {}) =>
+      exportToICS(events, options).split("\r\n");
+
+    it("writes all-day events that end on the next day", () => {
+      const out = lines([
+        { id: "ny", date: new Date(2026, 11, 31, 22, 0), label: "Party" },
+      ]);
+      expect(out).toContain("DTSTART;VALUE=DATE:20261231");
+      expect(out).toContain("DTEND;VALUE=DATE:20270101");
+      expect(out.some((l) => /^DTSTAMP:\d{8}T\d{6}Z$/.test(l))).toBe(true);
+      expect(out[out.length - 1]).toBe("");
+    });
+
+    it("escapes text", () => {
+      const out = lines([
+        {
+          id: "1",
+          date: new Date(2026, 0, 1),
+          label: "Lunch, drinks; C:\\temp",
+          metadata: { description: "Line one\r\nLine two\rLine three" },
+        },
+      ]);
+      expect(out).toContain("SUMMARY:Lunch\\, drinks\\; C:\\\\temp");
+      expect(out).toContain("DESCRIPTION:Line one\\nLine two\\nLine three");
+    });
+
+    it("folds long lines at 75 bytes without splitting a character", () => {
+      const label = "São Paulo 日本 🎉 ".repeat(12);
+      const out = exportToICS([{ id: "1", date: new Date(2026, 0, 1), label }]);
+      out.split("\r\n").forEach((line) => {
+        expect(unescape(encodeURIComponent(line)).length).toBeLessThanOrEqual(75);
+      });
+      expect(out.replace(/\r\n /g, "")).toContain(`SUMMARY:${label}`);
+    });
+
+    it("uses the export options", () => {
+      const out = lines(
+        [
+          { id: "1", date: new Date(2026, 0, 1) },
+          { id: "2", date: new Date(2026, 0, 2), metadata: { location: "Rio" } },
+        ],
+        { title: "Trips", description: "All trips", location: "Home" }
+      );
+      expect(out).toContain("X-WR-CALNAME:Trips");
+      expect(out).toContain("X-WR-CALDESC:All trips");
+      expect(out).toContain("LOCATION:Home");
+      expect(out).toContain("LOCATION:Rio");
+    });
+  });
+
+  it("JSON round-trips to the same moment and day", () => {
+    const [event] = importFromJSON(exportToJSON(mockEvents));
+    expect(event).toEqual(mockEvents[0]);
+  });
 });
