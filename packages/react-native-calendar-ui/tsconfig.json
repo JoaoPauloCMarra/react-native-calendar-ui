@@ -4,7 +4,6 @@
     "rootDir": "src",
     "outDir": "lib/typescript",
     "jsx": "react",
-    "baseUrl": ".",
     "types": ["react-native", "jest"],
     "moduleResolution": "bundler",
     "resolveJsonModule": true

@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from "react";
+import { toDateString } from "../utils/date-string";
 
 export interface UseCalendarDateTimeOptions {
   initialDate?: Date;
@@ -6,7 +7,8 @@ export interface UseCalendarDateTimeOptions {
   timeFormat?: "12h" | "24h";
   minuteInterval?: number;
   showSeconds?: boolean;
-  onDateTimeChange?: (dateTime: Date) => void;
+  /** `dateString` is the local day as YYYY-MM-DD */
+  onDateTimeChange?: (dateTime: Date, dateString: string) => void;
 }
 
 export interface UseCalendarDateTimeReturn {
@@ -60,7 +62,7 @@ export function useCalendarDateTime(
           selectedTime.minutes,
           selectedTime.seconds
         );
-        onDateTimeChange?.(dt);
+        onDateTimeChange?.(dt, toDateString(dt));
       }
     },
     [selectedTime, onDateTimeChange]
@@ -72,7 +74,7 @@ export function useCalendarDateTime(
       if (selectedDate) {
         const dt = new Date(selectedDate);
         dt.setHours(hours, minutes, seconds);
-        onDateTimeChange?.(dt);
+        onDateTimeChange?.(dt, toDateString(dt));
       }
     },
     [selectedDate, onDateTimeChange]
@@ -86,7 +88,7 @@ export function useCalendarDateTime(
         minutes: dateTime.getMinutes(),
         seconds: dateTime.getSeconds(),
       });
-      onDateTimeChange?.(dateTime);
+      onDateTimeChange?.(dateTime, toDateString(dateTime));
     },
     [onDateTimeChange]
   );

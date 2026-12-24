@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   View,
   Text,
@@ -9,7 +10,13 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useCalendarRange, DAYS, MONTHS } from "react-native-calendar-ui";
+import {
+  useCalendarRange,
+  getDaysBetween,
+  DAYS,
+  MONTHS,
+  type DateRangeStrings,
+} from "react-native-calendar-ui";
 import { COLORS } from "../../utils/colors";
 
 export default function RangeScreen() {
@@ -19,6 +26,9 @@ export default function RangeScreen() {
   const horizontalPadding = isWeb
     ? Math.max((screenWidth - MAX_WIDTH) / 2, 16)
     : 16;
+
+  const [limited, setLimited] = useState(false);
+  const [rangeStrings, setRangeStrings] = useState<DateRangeStrings>();
 
   const {
     year,
@@ -37,17 +47,16 @@ export default function RangeScreen() {
     goToToday,
     rangeSelectionMode,
   } = useCalendarRange({
-    onRangeSelect: (range) => {
-      console.log("Range selected:", range);
-    },
+    onRangeSelect: (_, dateStrings) => setRangeStrings(dateStrings),
+    ...(limited && {
+      minDate: new Date(),
+      minRangeDuration: 2,
+      maxRangeDuration: 7,
+    }),
   });
 
-  const formatDateShort = (date: Date) => {
-    return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}`;
-  };
-
   return (
-    <SafeAreaView style={styles.safearea}>
+    <SafeAreaView style={styles.safearea} edges={["top"]}>
       <View style={styles.wrapper}>
         <StatusBar style="dark" />
         <ScrollView
@@ -142,6 +151,17 @@ export default function RangeScreen() {
                 >
                   <Text style={styles.todayButtonText}>Today</Text>
                 </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    clearRange();
+                    setLimited(!limited);
+                  }}
+                  style={styles.clearButton}
+                >
+                  <Text style={styles.clearButtonText}>
+                    {limited ? "Limits: today on, 2–7 nights" : "Limits: off"}
+                  </Text>
+                </TouchableOpacity>
                 {selectedRange && (
                   <TouchableOpacity
                     onPress={clearRange}
@@ -159,22 +179,18 @@ export default function RangeScreen() {
                 {rangeSelectionMode === "end" && "📍 Select End Date"}
                 {rangeSelectionMode === "complete" && "✅ Range Selected"}
               </Text>
-              {selectedRange ? (
+              {selectedRange && rangeStrings ? (
                 <View style={styles.rangeInfo}>
                   <Text style={styles.rangeText}>
                     <Text style={styles.rangeLabel}>Start: </Text>
-                    {formatDateShort(selectedRange.start)}
+                    {rangeStrings.start}
                   </Text>
                   <Text style={styles.rangeText}>
                     <Text style={styles.rangeLabel}>End: </Text>
-                    {formatDateShort(selectedRange.end)}
+                    {rangeStrings.end}
                   </Text>
                   <Text style={styles.rangeDuration}>
-                    {Math.ceil(
-                      (selectedRange.end.getTime() -
-                        selectedRange.start.getTime()) /
-                        (1000 * 60 * 60 * 24)
-                    ) + 1}{" "}
+                    {getDaysBetween(selectedRange.start, selectedRange.end) + 1}{" "}
                     days selected
                   </Text>
                 </View>
@@ -309,7 +325,7 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     width: "14.28%",
-    aspectRatio: 1,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 12,
@@ -364,6 +380,8 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.border,
     flexDirection: "row",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
     alignItems: "center",
   },
   todayButton: {

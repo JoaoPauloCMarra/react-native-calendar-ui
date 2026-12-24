@@ -158,4 +158,12 @@ describe("Date Range Utilities", () => {
       expect(result).toHaveLength(0);
     });
   });
+
+  it("getDateRange keeps the last day when the start has a later clock time", () => {
+    const dates = getDateRange(
+      new Date(2024, 0, 1, 18, 0),
+      new Date(2024, 0, 3, 9, 0)
+    );
+    expect(dates.map((d) => d.getDate())).toEqual([1, 2, 3]);
+  });
 });

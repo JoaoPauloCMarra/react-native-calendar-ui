@@ -6,6 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
 } from "react-native";
+import { useIsFocused } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import {
   useCalendarEnhanced,
   EventMarkers,
@@ -14,6 +16,7 @@ import {
 } from "react-native-calendar-ui";
 import type { CalendarEvent } from "react-native-calendar-ui";
 import { COLORS } from "../../utils/colors";
+import { PAGE } from "../../utils/layout";
 
 const now = new Date();
 const currentYear = now.getFullYear();
@@ -100,12 +103,17 @@ export default function EventsScreen() {
     themeMode,
   });
 
+  const isFocused = useIsFocused();
   const selectedDateEvents = selectedDate ? getEventsForDate(selectedDate) : [];
 
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.background }]}
+      contentContainerStyle={PAGE}
     >
+      {isFocused && (
+        <StatusBar style={themeMode === "dark" ? "light" : "dark"} />
+      )}
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.text }]}>
           Events Calendar
@@ -316,7 +324,7 @@ const styles = StyleSheet.create({
   },
   day: {
     width: "14.28%",
-    aspectRatio: 1,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 8,

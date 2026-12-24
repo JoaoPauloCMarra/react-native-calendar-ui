@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import {
   useCalendarView,
   YearPicker,
@@ -13,18 +14,19 @@ import {
   Calendar,
 } from "react-native-calendar-ui";
 import { COLORS } from "../../utils/colors";
+import { PAGE } from "../../utils/layout";
 
 export default function ViewsScreen() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [month, setMonth] = useState(new Date().getMonth());
 
-  const { view, setView, goToMonthView, goToYearView } = useCalendarView({
+  const { view, goToMonthView, goToYearView, goToDecadeView } = useCalendarView({
     initialView: "month",
   });
 
   const handleYearSelect = (selectedYear: number) => {
     setYear(selectedYear);
-    goToMonthView();
+    goToYearView();
   };
 
   const handleMonthSelect = (selectedMonth: number) => {
@@ -33,7 +35,8 @@ export default function ViewsScreen() {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={PAGE}>
+      <StatusBar style="dark" />
       <View style={styles.header}>
         <Text style={styles.title}>Calendar Views</Text>
         <View style={styles.viewButtons}>
@@ -69,6 +72,22 @@ export default function ViewsScreen() {
               Year
             </Text>
           </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.viewButton,
+              view === "decade" && styles.viewButtonActive,
+            ]}
+            onPress={goToDecadeView}
+          >
+            <Text
+              style={[
+                styles.viewButtonText,
+                view === "decade" && styles.viewButtonTextActive,
+              ]}
+            >
+              Decade
+            </Text>
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -90,19 +109,27 @@ export default function ViewsScreen() {
             <Calendar
               initialYear={year}
               initialMonth={month}
-              onDateSelect={(date) => console.log("Selected:", date)}
+              onMonthChange={(newYear, newMonth) => {
+                setYear(newYear);
+                setMonth(newMonth);
+              }}
             />
           </View>
         )}
 
         {view === "year" && (
           <View>
-            <Text style={styles.pickerTitle}>Select Month</Text>
+            <Text style={styles.pickerTitle}>Select Month of {year}</Text>
             <MonthPicker
               currentMonth={month}
               currentYear={year}
               onMonthSelect={handleMonthSelect}
             />
+          </View>
+        )}
+
+        {view === "decade" && (
+          <View>
             <Text style={styles.pickerTitle}>Select Year</Text>
             <YearPicker
               currentYear={year}

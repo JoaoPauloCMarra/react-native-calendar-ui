@@ -33,8 +33,9 @@ export default function MultiScreen() {
     nextMonth,
     goToToday,
   } = useCalendarMulti({
-    onDatesSelect: (dates) => {
-      console.log("Selected dates:", dates);
+    maxSelections: MAX_SELECTIONS,
+    onDatesSelect: (_, dateStrings) => {
+      console.log("Selected dates:", dateStrings);
     },
   });
 
@@ -43,7 +44,7 @@ export default function MultiScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safearea}>
+    <SafeAreaView style={styles.safearea} edges={["top"]}>
       <View style={styles.wrapper}>
         <StatusBar style="dark" />
         <ScrollView
@@ -144,14 +145,12 @@ export default function MultiScreen() {
               <Text style={styles.infoTitle}>
                 {selectedDates.length === 0 && "📍 Select Multiple Dates"}
                 {selectedDates.length > 0 &&
-                  `✅ ${selectedDates.length} Date${
-                    selectedDates.length > 1 ? "s" : ""
-                  } Selected`}
+                  `✅ ${selectedDates.length} of ${MAX_SELECTIONS} Dates Selected`}
               </Text>
               {selectedDates.length > 0 ? (
                 <View style={styles.selectedDatesContainer}>
                   <View style={styles.dateChips}>
-                    {selectedDates
+                    {[...selectedDates]
                       .sort((a, b) => a.getTime() - b.getTime())
                       .map((date, index) => (
                         <View key={index} style={styles.dateChip}>
@@ -180,7 +179,7 @@ export default function MultiScreen() {
                   • Visual selection indicators
                 </Text>
                 <Text style={styles.featureItem}>
-                  • Optional max selections limit
+                  • Max selections limit ({MAX_SELECTIONS} here)
                 </Text>
                 <Text style={styles.featureItem}>
                   • Min/max date constraints
@@ -195,6 +194,7 @@ export default function MultiScreen() {
 }
 
 const MAX_WIDTH = 420;
+const MAX_SELECTIONS = 5;
 
 const styles = StyleSheet.create({
   safearea: {
@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     width: "14.28%",
-    aspectRatio: 1,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 12,
@@ -342,6 +342,8 @@ const styles = StyleSheet.create({
     borderTopColor: COLORS.border,
     flexDirection: "row",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 8,
     alignItems: "center",
   },
   todayButton: {

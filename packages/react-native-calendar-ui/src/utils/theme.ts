@@ -1,5 +1,6 @@
 import type { CalendarTheme } from "../types/theme";
 import { LIGHT_THEME, DARK_THEME } from "../types/theme";
+import { useSyncExternalStore } from "react";
 import { Appearance } from "react-native";
 
 export function getTheme(
@@ -20,6 +21,15 @@ export function getTheme(
   return { ...baseTheme, ...customTheme };
 }
 
+const subscribe = (onChange: () => void) => {
+  const subscription = Appearance.addChangeListener(onChange);
+  return () => subscription.remove();
+};
+const getSystemTheme = () =>
+  Appearance.getColorScheme() === "dark" ? "dark" : "light";
+const getServerTheme = () => "light" as const;
+
+/** Follows the system theme. Pre-rendered pages start light, then switch. */
 export function useSystemTheme(): "light" | "dark" {
-  return Appearance.getColorScheme() === "dark" ? "dark" : "light";
+  return useSyncExternalStore(subscribe, getSystemTheme, getServerTheme);
 }

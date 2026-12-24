@@ -3,11 +3,11 @@ import { View, StyleSheet } from "react-native";
 import { useCalendar, type UseCalendarOptions } from "../hooks/use-calendar";
 import { CalendarHeader } from "./calendar-header";
 import { CalendarGrid } from "./calendar-grid";
-import { COLORS } from "../styles/colors";
+import { COLORS, type ColorPalette } from "../styles/colors";
+import { createDateDisabledCheck, type DateRules } from "../utils/date-rules";
 
-import type { ColorPalette } from "../styles/colors";
-
-export interface CalendarProps extends UseCalendarOptions {
+export interface CalendarProps
+  extends Omit<UseCalendarOptions, "isDateDisabled">, DateRules {
   style?: any;
   headerStyle?: any;
   gridStyle?: any;
@@ -22,15 +22,6 @@ export interface CalendarProps extends UseCalendarOptions {
   monthNames?: string[];
   todayLabel?: string;
   colors?: Partial<ColorPalette>;
-  minDate?: number | string | Date;
-  maxDate?: number | string | Date;
-  disabledDates?: Array<number | string | Date>;
-  disabledDateRanges?: Array<{
-    start: number | string | Date;
-    end: number | string | Date;
-  }>;
-  disabledDaysOfWeek?: number[];
-  isDateDisabled?: (date: Date) => boolean;
 }
 
 export function Calendar({
@@ -56,7 +47,19 @@ export function Calendar({
   isDateDisabled,
   ...calendarOptions
 }: CalendarProps) {
-  const calendar = useCalendar(calendarOptions);
+  // The hook gets the rules too, because the Today button selects without the grid.
+  const isDisabled = createDateDisabledCheck({
+    minDate,
+    maxDate,
+    disabledDates,
+    disabledDateRanges,
+    disabledDaysOfWeek,
+    isDateDisabled,
+  });
+  const calendar = useCalendar({
+    ...calendarOptions,
+    isDateDisabled: isDisabled,
+  });
 
   return (
     <View style={[styles.container, style]}>
@@ -70,7 +73,13 @@ export function Calendar({
         onNextMonth={calendar.nextMonth}
         onToday={calendar.goToToday}
         showTodayButton={showTodayButton}
-        style={[separateHeader && styles.headerSeparated, headerStyle]}
+        style={[
+          separateHeader && {
+            borderBottomWidth: 1,
+            borderBottomColor: colors?.border ?? COLORS.border,
+          },
+          headerStyle,
+        ]}
       />
 
       <CalendarGrid
@@ -88,12 +97,7 @@ export function Calendar({
         dayStyle={dayStyle}
         dayTextStyle={dayTextStyle}
         markedDates={markedDates}
-        minDate={minDate}
-        maxDate={maxDate}
-        disabledDates={disabledDates}
-        disabledDateRanges={disabledDateRanges}
-        disabledDaysOfWeek={disabledDaysOfWeek}
-        isDateDisabled={isDateDisabled}
+        isDateDisabled={isDisabled}
       />
     </View>
   );
@@ -104,9 +108,5 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
     borderRadius: 12,
     overflow: "hidden",
-  },
-  headerSeparated: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
   },
 });

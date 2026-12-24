@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import type { CalendarTheme } from "../types/theme";
+import { LIGHT_THEME, type CalendarTheme } from "../types/theme";
+import { selectedProps } from "../utils/selected-props";
 
 export interface YearPickerProps {
   currentYear: number;
@@ -26,6 +27,8 @@ export function YearPicker({
   const startIndex = Math.max(0, currentYearIndex - 6);
   const visibleYears = years.slice(startIndex, startIndex + 12);
 
+  const { selectedBackground, selectedText } = { ...LIGHT_THEME, ...theme };
+
   return (
     <View style={[styles.container, { backgroundColor: theme?.background }]}>
       <View style={styles.grid}>
@@ -36,15 +39,12 @@ export function YearPicker({
               key={year}
               style={[
                 styles.yearCell,
-                isSelected && [
-                  styles.selectedYear,
-                  { backgroundColor: theme?.selectedBackground },
-                ],
+                isSelected && { backgroundColor: selectedBackground },
               ]}
               onPress={() => onYearSelect(year)}
               accessibilityLabel={`Year ${year}`}
               accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
+              {...selectedProps(isSelected)}
             >
               <Text
                 style={[
@@ -52,7 +52,7 @@ export function YearPicker({
                   { color: theme?.text },
                   isSelected && [
                     styles.selectedYearText,
-                    { color: theme?.selectedText },
+                    { color: selectedText },
                   ],
                 ]}
               >
@@ -83,15 +83,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderRadius: 8,
   },
-  selectedYear: {
-    backgroundColor: "#007AFF",
-  },
   yearText: {
     fontSize: 16,
     fontWeight: "500",
   },
   selectedYearText: {
-    color: "#FFFFFF",
     fontWeight: "bold",
   },
 });

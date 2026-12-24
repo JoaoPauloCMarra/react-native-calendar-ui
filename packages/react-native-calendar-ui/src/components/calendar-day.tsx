@@ -2,7 +2,11 @@ import React from "react";
 import { Pressable, Text, StyleSheet, View } from "react-native";
 import type { CalendarDay as CalendarDayType } from "../types/calendar";
 import { COLORS, type ColorPalette } from "../styles/colors";
+import { DAYS } from "../constants/days";
+import { MONTHS } from "../constants/months";
 import { isWeekend } from "../utils/date-math";
+import { toDateString } from "../utils/date-string";
+import { selectedProps } from "../utils/selected-props";
 
 export interface CalendarDayProps {
   /** Day data */
@@ -13,14 +17,16 @@ export interface CalendarDayProps {
   isToday: boolean;
   /** Whether the day is disabled / not selectable */
   isDisabled?: boolean;
-  /** Callback when day is pressed */
-  onPress: (date: Date) => void;
+  /** Callback when day is pressed. `dateString` is the local day as YYYY-MM-DD */
+  onPress: (date: Date, dateString: string) => void;
   /** Whether this day has events */
   hasEvent?: boolean;
   /** Whether event markers should be shown */
   showEventIndicators?: boolean;
   /** Optional color overrides */
   colors?: Partial<ColorPalette>;
+  /** Screen reader label. Defaults to the full date in English, with "today" and "has events" */
+  accessibilityLabel?: string;
 
   style?: any;
   textStyle?: any;
@@ -40,6 +46,7 @@ export function CalendarDay({
   isDisabled,
   showEventIndicators = true,
   colors,
+  accessibilityLabel,
   hasEvent,
   onPress,
   style,
@@ -52,15 +59,29 @@ export function CalendarDay({
   const weekend = isWeekend(date);
   const palette = colors ? ({ ...COLORS, ...colors } as ColorPalette) : COLORS;
 
+  const hasDot = showEventIndicators && hasEvent;
+
   const handlePress = () => {
     if (isDisabled) return;
-    onPress(date);
+    onPress(date, toDateString(date));
   };
 
   return (
     <Pressable
       onPress={handlePress}
       disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityLabel={
+        accessibilityLabel ??
+        [
+          `${DAYS[date.getDay()]}, ${MONTHS[day.month]} ${day.date}, ${day.year}`,
+          isToday && "today",
+          hasDot && "has events",
+        ]
+          .filter(Boolean)
+          .join(", ")
+      }
+      {...selectedProps(isSelected)}
       style={({ pressed }) => [
         styles.container,
         style,
@@ -69,59 +90,49 @@ export function CalendarDay({
           !isSelected && [{ backgroundColor: palette.today }, todayStyle],
         isSelected && [{ backgroundColor: palette.selected }, selectedStyle],
         !isDisabled &&
-          pressed && [{ backgroundColor: palette.pressed }, styles.pressed],
+          pressed && { backgroundColor: palette.pressed },
       ]}
     >
-      {showEventIndicators &&
-        hasEvent &&
-        (isDisabled ? (
-          <View
-            style={[
-              styles.eventIndicatorDisabled,
-              { backgroundColor: palette.textMuted },
-            ]}
-          />
-        ) : isSelected ? (
-          <View
-            style={[
-              styles.eventIndicatorSelected,
-              {
-                borderColor: palette.selected,
-                backgroundColor: palette.selectedText,
-              },
-            ]}
-          />
-        ) : (
-          <View
-            style={[
-              styles.eventIndicator,
-              { backgroundColor: palette.primary },
-            ]}
-          />
-        ))}
       <View style={styles.inner}>
         <Text
           style={[
             styles.text,
+            { color: palette.text },
             textStyle,
-            !day.isCurrentMonth && styles.otherMonth,
+            !day.isCurrentMonth && { color: palette.otherMonth },
 
             weekend &&
               day.isCurrentMonth &&
               !isSelected &&
-              !isToday &&
-              styles.weekend,
+              !isToday && { color: palette.weekend },
             isToday &&
               !isSelected && [{ color: palette.todayText }, styles.todayText],
             isSelected && [
               { color: palette.selectedText },
               styles.selectedText,
             ],
-            isDisabled && [{ color: palette.textMuted }, styles.disabledText],
+            isDisabled && { color: palette.textMuted },
           ]}
         >
           {day.date}
         </Text>
+        {hasDot && (
+          <View
+            style={[
+              styles.eventIndicator,
+              { backgroundColor: palette.primary },
+              isSelected && [
+                styles.eventIndicatorSelected,
+                {
+                  borderColor: palette.selected,
+                  backgroundColor: palette.selectedText,
+                },
+              ],
+              isDisabled && { backgroundColor: palette.textMuted },
+              eventIndicatorStyle,
+            ]}
+          />
+        )}
       </View>
     </Pressable>
   );
@@ -135,23 +146,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: 8,
   },
-  pressed: {
-    backgroundColor: COLORS.pressed,
-  },
-  today: {
-    backgroundColor: COLORS.today,
-  },
-  selected: {
-    backgroundColor: COLORS.selected,
-  },
   text: {
     fontSize: 16,
-    color: COLORS.text,
     textAlign: "center",
-    textAlignVertical: "center",
-    position: "absolute",
-    top: "50%",
-    transform: [{ translateY: -9 }],
   },
   inner: {
     flex: 1,
@@ -160,55 +157,26 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   todayText: {
-    color: COLORS.todayText,
     fontWeight: "600",
   },
   selectedText: {
-    color: COLORS.selectedText,
     fontWeight: "600",
-  },
-  otherMonth: {
-    color: COLORS.otherMonth,
-  },
-  weekend: {
-    color: COLORS.weekend,
   },
   disabled: {
     opacity: 0.45,
   },
-  disabledText: {
-    color: COLORS.textMuted,
-  },
-  eventIndicatorDisabled: {
-    position: "absolute",
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: COLORS.textMuted,
-    left: "50%",
-    bottom: 8,
-    transform: [{ translateX: -3 }],
-  },
+  // The negative margin takes no space, so the dot sits under the number at every text size.
   eventIndicator: {
-    position: "absolute",
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: COLORS.primary,
-    left: "50%",
-    bottom: 8,
-    transform: [{ translateX: -3 }],
+    marginBottom: -6,
   },
   eventIndicatorSelected: {
-    position: "absolute",
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: COLORS.selectedText,
     borderWidth: 2,
-    borderColor: COLORS.selected,
-    left: "50%",
-    bottom: 7,
-    transform: [{ translateX: -4 }],
+    marginBottom: -8,
   },
 });

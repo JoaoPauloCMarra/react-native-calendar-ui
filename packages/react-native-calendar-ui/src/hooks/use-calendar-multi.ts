@@ -1,12 +1,15 @@
 import { useState, useMemo, useCallback } from "react";
 import { getCalendarDays } from "../utils/calendar-grid";
 import type { CalendarDay } from "../types/calendar";
+import { createDateDisabledCheck } from "../utils/date-rules";
+import { toDateString } from "../utils/date-string";
 
 export interface UseCalendarMultiOptions {
   initialYear?: number;
   initialMonth?: number;
   initialSelectedDates?: Date[];
-  onDatesSelect?: (dates: Date[]) => void;
+  /** `dateStrings` are the same days as local YYYY-MM-DD strings */
+  onDatesSelect?: (dates: Date[], dateStrings: string[]) => void;
   onMonthChange?: (year: number, month: number) => void;
   minDate?: Date;
   maxDate?: Date;
@@ -74,10 +77,14 @@ export function useCalendarMulti(
     );
   }, []);
 
+  const isOutsideLimits = useMemo(
+    () => createDateDisabledCheck({ minDate, maxDate }),
+    [minDate, maxDate]
+  );
+
   const toggleDate = useCallback(
     (date: Date) => {
-      if (minDate && date < minDate) return;
-      if (maxDate && date > maxDate) return;
+      if (isOutsideLimits(date)) return;
 
       const isSelected = selectedDates.some((selected) =>
         isSameDay(date, selected)
@@ -96,14 +103,14 @@ export function useCalendarMulti(
       }
 
       setSelectedDates(newDates);
-      onDatesSelect?.(newDates);
+      onDatesSelect?.(newDates, newDates.map(toDateString));
     },
-    [selectedDates, onDatesSelect, minDate, maxDate, maxSelections, isSameDay]
+    [selectedDates, onDatesSelect, isOutsideLimits, maxSelections, isSameDay]
   );
 
   const clearDates = useCallback(() => {
     setSelectedDates([]);
-    onDatesSelect?.([]);
+    onDatesSelect?.([], []);
   }, [onDatesSelect]);
 
   const previousMonth = useCallback(() => {

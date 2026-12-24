@@ -18,7 +18,7 @@ import {
   MONTHS,
   AnimationType,
 } from "react-native-calendar-ui";
-import { Swipe } from "../../../packages/react-native-calendar-ui/src/components/swipe";
+import { Swipe } from "react-native-calendar-ui/swipe";
 import { COLORS } from "../../utils/colors";
 import { useState } from "react";
 
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     width: "14.28%",
-    aspectRatio: 1,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 12,

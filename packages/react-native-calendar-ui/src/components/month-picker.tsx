@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import type { CalendarTheme } from "../types/theme";
+import { LIGHT_THEME, type CalendarTheme } from "../types/theme";
+import { selectedProps } from "../utils/selected-props";
 import { getLocalizedMonthName } from "../utils/locale";
 
 export interface MonthPickerProps {
@@ -20,6 +21,8 @@ export function MonthPicker({
 }: MonthPickerProps) {
   const months = Array.from({ length: 12 }, (_, i) => i);
 
+  const { selectedBackground, selectedText } = { ...LIGHT_THEME, ...theme };
+
   return (
     <View style={[styles.container, { backgroundColor: theme?.background }]}>
       <View style={styles.grid}>
@@ -32,15 +35,12 @@ export function MonthPicker({
               key={month}
               style={[
                 styles.monthCell,
-                isSelected && [
-                  styles.selectedMonth,
-                  { backgroundColor: theme?.selectedBackground },
-                ],
+                isSelected && { backgroundColor: selectedBackground },
               ]}
               onPress={() => onMonthSelect(month)}
               accessibilityLabel={`Month ${monthName}`}
               accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
+              {...selectedProps(isSelected)}
             >
               <Text
                 style={[
@@ -48,7 +48,7 @@ export function MonthPicker({
                   { color: theme?.text },
                   isSelected && [
                     styles.selectedMonthText,
-                    { color: theme?.selectedText },
+                    { color: selectedText },
                   ],
                 ]}
               >
@@ -79,15 +79,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderRadius: 8,
   },
-  selectedMonth: {
-    backgroundColor: "#007AFF",
-  },
   monthText: {
     fontSize: 14,
     fontWeight: "500",
   },
   selectedMonthText: {
-    color: "#FFFFFF",
     fontWeight: "bold",
   },
 });

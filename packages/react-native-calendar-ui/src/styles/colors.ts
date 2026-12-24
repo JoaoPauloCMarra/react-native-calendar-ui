@@ -19,8 +19,8 @@ export const COLORS = {
   todayText: "#4F46E5", // Indigo 600
   selected: "#4F46E5", // Indigo 600
   selectedText: "#FFFFFF",
-  weekend: "#F43F5E", // Rose 500
-  otherMonth: "#D1D5DB", // Gray 300
+  weekend: "#E11D48", // Rose 600
+  otherMonth: "#6B7280", // Gray 500
 
   // Border colors
   border: "#F3F4F6", // Gray 100

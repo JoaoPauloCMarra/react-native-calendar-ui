@@ -2,9 +2,19 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "esModuleInterop": true,
-    "lib": ["es2015", "dom"],
-    "jsx": "react-native"
+    "paths": {
+      "react-native-calendar-ui": [
+        "../packages/react-native-calendar-ui/src/index.ts"
+      ],
+      "react-native-calendar-ui/swipe": [
+        "../packages/react-native-calendar-ui/swipe.ts"
+      ]
+    }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ]
 }

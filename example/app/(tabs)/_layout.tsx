@@ -28,8 +28,8 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: "Components",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="📦" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="📦" size={size} />
           ),
         }}
       />
@@ -37,8 +37,8 @@ export default function TabsLayout() {
         name="custom"
         options={{
           title: "Custom UI",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="🎨" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="🎨" size={size} />
           ),
         }}
       />
@@ -46,8 +46,8 @@ export default function TabsLayout() {
         name="events"
         options={{
           title: "Events",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="🎯" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="🎯" size={size} />
           ),
         }}
       />
@@ -55,8 +55,8 @@ export default function TabsLayout() {
         name="datetime"
         options={{
           title: "DateTime",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="⏰" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="⏰" size={size} />
           ),
         }}
       />
@@ -64,8 +64,8 @@ export default function TabsLayout() {
         name="views"
         options={{
           title: "Views",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="👁️" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="👁️" size={size} />
           ),
         }}
       />
@@ -73,8 +73,8 @@ export default function TabsLayout() {
         name="presets"
         options={{
           title: "Presets",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="⚡" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="⚡" size={size} />
           ),
         }}
       />
@@ -82,8 +82,8 @@ export default function TabsLayout() {
         name="range"
         options={{
           title: "Range",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="📅" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="📅" size={size} />
           ),
         }}
       />
@@ -91,8 +91,8 @@ export default function TabsLayout() {
         name="multi"
         options={{
           title: "Multi",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="🗓️" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="🗓️" size={size} />
           ),
         }}
       />
@@ -100,8 +100,8 @@ export default function TabsLayout() {
         name="swipe"
         options={{
           title: "Swipe",
-          tabBarIcon: ({ color, size }) => (
-            <TabIcon name="👆" color={color} size={size} />
+          tabBarIcon: ({ size }) => (
+            <TabIcon name="👆" size={size} />
           ),
         }}
       />
@@ -109,19 +109,11 @@ export default function TabsLayout() {
   );
 }
 
-function TabIcon({
-  name,
-  color,
-  size,
-}: {
-  name: string;
-  color: string;
-  size: number;
-}) {
+function TabIcon({ name, size }: { name: string; size: number }) {
   return (
     <Text
       style={{
-        fontSize: size,
+        fontSize: size - 4,
       }}
     >
       {name}

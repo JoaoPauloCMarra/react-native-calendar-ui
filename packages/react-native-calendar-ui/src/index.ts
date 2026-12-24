@@ -40,6 +40,10 @@ export {
   isValidDate,
 } from "./utils/date-comparison";
 
+// Local Date Strings (YYYY-MM-DD)
+export { toDateString } from "./utils/date-string";
+export type { DateRangeStrings } from "./utils/date-string";
+
 // Calendar Grid Generation
 export { getCalendarDays, getCalendarMonths } from "./utils/calendar-grid";
 

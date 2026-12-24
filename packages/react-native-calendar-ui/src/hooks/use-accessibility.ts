@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { toDateString } from "../utils/date-string";
 
 export interface UseFocusManagementOptions {
   initialFocusedDate?: Date;
-  onFocusChange?: (date: Date) => void;
+  /** `dateString` is the local day as YYYY-MM-DD */
+  onFocusChange?: (date: Date, dateString: string) => void;
 }
 
 export interface UseFocusManagementReturn {
@@ -22,7 +24,7 @@ export function useFocusManagement(
 
   const setFocusedDate = (date: Date) => {
     setFocusedDateState(date);
-    onFocusChange?.(date);
+    onFocusChange?.(date, toDateString(date));
   };
 
   const moveFocusUp = () => {

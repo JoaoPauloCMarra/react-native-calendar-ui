@@ -9,7 +9,12 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useCalendar, DAYS, MONTHS } from "react-native-calendar-ui";
+import {
+  useCalendar,
+  useSwipeGesture,
+  DAYS,
+  MONTHS,
+} from "react-native-calendar-ui";
 import { COLORS } from "../../utils/colors";
 
 export default function CustomScreen() {
@@ -34,9 +39,13 @@ export default function CustomScreen() {
   } = useCalendar({
     initialSelectedDate: new Date(),
   });
+  const swipeHandlers = useSwipeGesture({
+    onSwipeLeft: nextMonth,
+    onSwipeRight: previousMonth,
+  });
 
   return (
-    <SafeAreaView style={styles.safearea}>
+    <SafeAreaView style={styles.safearea} edges={["top"]}>
       <View style={styles.wrapper}>
         <StatusBar style="dark" />
         <ScrollView
@@ -56,7 +65,7 @@ export default function CustomScreen() {
               </Text>
             </View>
 
-            <View style={styles.calendarCard}>
+            <View style={styles.calendarCard} {...swipeHandlers}>
               <View style={styles.header}>
                 <TouchableOpacity
                   onPress={previousMonth}
@@ -144,7 +153,9 @@ export default function CustomScreen() {
                   • Date selection & navigation
                 </Text>
                 <Text style={styles.featureItem}>• Today indicator</Text>
-                <Text style={styles.featureItem}>• Month/year transitions</Text>
+                <Text style={styles.featureItem}>
+                  • Swipe with useSwipeGesture
+                </Text>
               </View>
             </View>
           </View>
@@ -264,7 +275,7 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     width: "14.28%",
-    aspectRatio: 1,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 12,

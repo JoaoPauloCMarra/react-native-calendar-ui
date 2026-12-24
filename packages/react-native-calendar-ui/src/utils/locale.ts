@@ -1,6 +1,40 @@
 import type { LocaleConfig, WeekStartDay } from "../types/locale";
 import { DEFAULT_LOCALE } from "../types/locale";
 
+const RTL_LANGUAGES = ["ar", "fa", "he", "ps", "ur"];
+
+// Unicode CLDR 48 week data. Hermes has no `Intl.Locale`, so it cannot be read at runtime.
+const SUNDAY_REGIONS =
+  "AG AS BD BR BS BT BU BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY RH SA SG SV TH TT TW UM US VE VI WS YD YE ZA ZW";
+const SATURDAY_REGIONS = "AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY";
+
+// The same data for a language without a region.
+const SUNDAY_LANGUAGES =
+  "aa af am as bho bn brx ccp ceb chr doi dz en fil gn gu haw he hi id is ja jv ki km kn ko kok ks lo mai ml mni mr mt my nd ne nso nv om or pa pt qu raj sa sat sd sm sn ss st su ta te th ti tl tn ts ur ve xh yue zh-Hant zu".split(
+    " "
+  );
+const SATURDAY_LANGUAGES = ["ar", "ckb", "fa", "kab", "ps"];
+
+function getFirstWeekday(locale: string): WeekStartDay {
+  // Without extensions, such as "-u-ca-gregory".
+  const [language, ...subtags] = locale.split(/-[a-z0-9]-/i)[0].split("-");
+  const region = subtags
+    .find((subtag) => /^([a-z]{2}|\d{3})$/i.test(subtag))
+    ?.toUpperCase();
+  if (region) {
+    if (SUNDAY_REGIONS.includes(region)) return 0;
+    if (SATURDAY_REGIONS.includes(region)) return 6;
+    return region === "MV" ? 5 : 1;
+  }
+  if (
+    SUNDAY_LANGUAGES.includes(language) ||
+    SUNDAY_LANGUAGES.includes(`${language}-${subtags[0]}`)
+  ) {
+    return 0;
+  }
+  return SATURDAY_LANGUAGES.includes(language) ? 6 : 1;
+}
+
 const localeCache = new Map<string, LocaleConfig>();
 
 export function getLocaleConfig(locale?: string): LocaleConfig {
@@ -55,19 +89,10 @@ export function getLocaleConfig(locale?: string): LocaleConfig {
   }
   config.dayNamesShort = dayNamesShort;
 
-  if (
-    localeKey.startsWith("ar") ||
-    localeKey.startsWith("he") ||
-    localeKey.startsWith("fa")
-  ) {
+  if (RTL_LANGUAGES.includes(localeKey.split("-")[0])) {
     config.direction = "rtl";
   }
-
-  if (localeKey.startsWith("en-US") || localeKey.startsWith("en-CA")) {
-    config.firstDayOfWeek = 0;
-  } else {
-    config.firstDayOfWeek = 1;
-  }
+  config.firstDayOfWeek = getFirstWeekday(localeKey);
 
   localeCache.set(localeKey, config);
   return config;
@@ -120,5 +145,5 @@ export function getISOWeekNumber(date: Date): number {
   if (target.getDay() !== 4) {
     target.setMonth(0, 1 + ((4 - target.getDay() + 7) % 7));
   }
-  return 1 + Math.ceil((firstThursday - target.valueOf()) / 604800000);
+  return 1 + Math.round((firstThursday - target.valueOf()) / 604800000);
 }

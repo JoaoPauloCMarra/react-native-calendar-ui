@@ -1,30 +1,17 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { Calendar } from "react-native-calendar-ui";
+import { Calendar, toDateString } from "react-native-calendar-ui";
 import { Card } from "./card";
 import { COLORS } from "../utils/colors";
 
 export function CalendarCard() {
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const today = useMemo(() => new Date(), []);
+  const [selected, setSelected] = useState(toDateString(today));
 
-  const markedDates = useMemo(
-    () => [
-      new Date(2025, 11, 10).getTime(),
-      new Date(2025, 11, 15).getTime(),
-      new Date(2025, 11, 20).getTime(),
-      new Date(2025, 11, 25).getTime(),
-    ],
-    []
-  );
-
-  const disabledDates = useMemo(
-    () => [
-      new Date(2025, 11, 5),
-      new Date(2025, 11, 12),
-      new Date(2025, 11, 31),
-    ],
-    []
-  );
+  const dayOfMonth = (day: number) =>
+    new Date(today.getFullYear(), today.getMonth(), day);
+  const markedDates = [10, 15, 20, 25].map((day) => dayOfMonth(day).getTime());
+  const disabledDates = [5, 12, 28].map(dayOfMonth);
 
   const dayLabels = useMemo(() => ["S", "M", "T", "W", "T", "F", "S"], []);
 
@@ -47,8 +34,8 @@ export function CalendarCard() {
       <View style={styles.calendarContainer}>
         <Calendar
           markedDates={markedDates}
-          initialSelectedDate={selectedDate}
-          onDateSelect={setSelectedDate}
+          initialSelectedDate={today}
+          onDateSelect={(_, dateString) => setSelected(dateString)}
           disabledDates={disabledDates}
           showEventIndicators={true}
           dayLabels={dayLabels}
@@ -58,7 +45,7 @@ export function CalendarCard() {
       </View>
 
       <Text style={styles.selectedText}>
-        Selected: {selectedDate.toLocaleDateString()}
+        Selected: {selected}
       </Text>
     </Card>
   );

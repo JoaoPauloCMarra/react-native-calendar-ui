@@ -6,11 +6,9 @@ import {
   Platform,
   useWindowDimensions,
 } from "react-native";
+import { Link } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ModuleStatusCard } from "../../components/module-status-card";
 import { PerformanceTestCard } from "../../components/performance-test-card";
 import { CalendarCard } from "../../components/calendar-card";
@@ -26,7 +24,7 @@ const CalendarScreen = () => {
     : 16;
 
   return (
-    <SafeAreaView style={styles.safearea}>
+    <SafeAreaView style={styles.safearea} edges={["top"]}>
       <View style={styles.wrapper}>
         <StatusBar style="dark" />
         <ScrollView
@@ -53,6 +51,13 @@ const CalendarScreen = () => {
             <CalendarCard />
 
             <AdvancedUtilitiesCard />
+
+            <Link href="/more" style={styles.link}>
+              Locales, infinite scroll and limits →
+            </Link>
+            <Link href="/checks" style={styles.link}>
+              Self-check of every utility →
+            </Link>
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>
@@ -108,6 +113,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: COLORS.textSecondary,
     textAlign: "center",
+  },
+  link: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: COLORS.primary,
+    textAlign: "center",
+    paddingVertical: 12,
   },
   footer: {
     alignItems: "center",

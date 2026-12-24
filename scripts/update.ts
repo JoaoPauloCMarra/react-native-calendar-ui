@@ -44,53 +44,39 @@ async function main() {
 
   // Step 2: Read the example's final versions AFTER expo install --fix
   const examplePkg = readPackageJson(EXAMPLE_DIR);
-  const reactVersion = examplePkg.dependencies?.react || "19.1.0";
-  const reactNativeVersion =
-    examplePkg.dependencies?.["react-native"] || "0.81.5";
-  const reactDomVersion = examplePkg.dependencies?.["react-dom"] || "19.1.0";
+  const reactVersion = examplePkg.dependencies!.react;
+  const reactNativeVersion = examplePkg.dependencies!["react-native"];
+  const reactDomVersion = examplePkg.dependencies!["react-dom"];
 
   console.log(
     `\n✅ Example using: React ${reactVersion}, React Native ${reactNativeVersion}`
   );
 
-  // Step 3: Sync versions to package devDependencies
+  // Step 3: Test the package with the same versions
   console.log("\n🔄 Syncing versions to package...");
   const packagePkg = readPackageJson(PACKAGE_DIR);
-
-  if (packagePkg.devDependencies) {
-    packagePkg.devDependencies.react = reactVersion;
-    packagePkg.devDependencies["react-native"] = reactNativeVersion;
-  }
-
-  packagePkg.overrides = {
+  packagePkg.devDependencies = {
+    ...packagePkg.devDependencies,
     react: reactVersion,
+    "react-dom": reactDomVersion,
     "react-native": reactNativeVersion,
   };
-
   writePackageJson(PACKAGE_DIR, packagePkg);
 
-  // Step 4: Update example overrides
-  examplePkg.overrides = {
-    react: reactVersion,
-    "react-native": reactNativeVersion,
-  };
-
-  writePackageJson(EXAMPLE_DIR, examplePkg);
-
-  // Step 5: Update root overrides
+  // Step 4: Keep one copy of each in the workspace. Only the root can set overrides.
   const rootPkg = readPackageJson(ROOT_DIR);
   rootPkg.overrides = {
     react: reactVersion,
+    "react-dom": reactDomVersion,
     "react-native": reactNativeVersion,
   };
-
   writePackageJson(ROOT_DIR, rootPkg);
 
-  // Step 6: Install from root
+  // Step 5: Install from root
   console.log("\n📦 Installing from root...");
   await $`bun install`.cwd(ROOT_DIR);
 
-  // Step 7: Final validation
+  // Step 6: Final validation
   console.log("\n🏥 Final validation...");
   try {
     await $`bunx expo-doctor@latest`.cwd(EXAMPLE_DIR);
